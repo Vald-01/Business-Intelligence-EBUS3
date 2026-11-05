@@ -37,7 +37,7 @@ Les fichiers se joignent par `commande_id`, `vente_id`, `date_key`, `client_key`
 > connaître pour ne pas se tromper. Tout calcul doit s'y conformer.
 >
 > **À compléter.** La définition du chiffre d'affaires n'est pas fournie : c'est
-> à vous de la proposer, de la justifier et de l'écrire ici.
+> Le Chiffre d'Affaires (CA) correspond à la somme des montants réellement encaissés (montant_vente dans ventes.csv), net de remises commerciales. Les retours enregistrés dans retours.csv ne sont pas soustraits directement du CA brut pour mesurer l'activité commerciale brute, mais ils sont comptabilisés séparément dans l'axe qualité pour évaluer la marge nette perdue..
 
 - Les montants sont en euros.
 - `montant_brut` est le montant avant remise ; `montant_vente` est ce qui a
