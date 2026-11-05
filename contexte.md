@@ -55,49 +55,80 @@ Les fichiers se joignent par `commande_id`, `vente_id`, `date_key`, `client_key`
 > une convention, un traitement à appliquer à chaque calcul.
 > Un **résultat chiffré** va dans `requetes/`, pas ici.
 
-- ### Anomalie 1 : Format texte et séparateur décimal sur `montant_vente`
-  **Fichier / Table :** `donnees/ventes.csv` / table `ventes`
-  **Constat :** La colonne `montant_vente` est stockée sous forme de texte (`varchar`), et 130 lignes utilisent une virgule décimale (ex. `76,83`) au lieu d'un point.
-  **Impact :** Tout calcul d'agrégation direct (`SUM`, `AVG`) échoue ou ignore 12 718,20 € de Chiffre d'Affaires.
-  **Traitement appliqué :** Normalisation et conversion dans les requêtes via `TRY_CAST(replace(trim(montant_vente), ',', '.') AS DECIMAL(18,2))` sans altérer le fichier CSV source.
-  **Vérification :** Nous avons fait une requête SQL pour compter combien de lignes contiennet une virgule au lieu d'un point :
-    SELECT count(*) AS total_lignes,
-    -- 1. Compte les lignes qui contiennent une virgule
+### Anomalie 1 : Format texte et séparateur décimal sur `montant_vente`
+* **Fichier / Table :** `donnees/ventes.csv` / table `ventes`
+* **Constat :** La colonne `montant_vente` est stockée sous forme de texte (`varchar`), et 130 lignes utilisent une virgule décimale (ex. `76,83`) au lieu d'un point.
+* **Impact :** Tout calcul d'agrégation direct (`SUM`, `AVG`) échoue ou ignore 12 718,20 € de chiffre d'affaires.
+* **Traitement appliqué :** Normalisation et conversion systématique dans les requêtes via `TRY_CAST(replace(trim(montant_vente), ',', '.') AS DECIMAL(18,2))` sans altérer le fichier CSV source.
+* **Vérification :** Contrôle sous DuckDB CLI du format de `montant_vente` : confirmation du type `VARCHAR` et identification des 130 lignes avec séparateur virgule, démontrant qu'une conversion naïve ignore 12 718,20 € de chiffre d'affaires par rapport au montant réel corrigé (954 007,24 €).
+* **Requête SQL de contrôle :**
+SELECT 
+    count(*) AS total_lignes,
     count(*) FILTER (WHERE montant_vente LIKE '%,%') AS lignes_virgule,
-    
-    -- 2. Ce qu'un calcul naïf avec TRY_CAST rapporte (les virgules deviennent NULL)
     round(sum(TRY_CAST(montant_vente AS DOUBLE)), 2) AS ca_naif_sans_virgule,
-    
-    -- 3. Le CA réel après remplacement de la virgule par un point
     round(sum(TRY_CAST(replace(trim(montant_vente), ',', '.') AS DOUBLE)), 2) AS ca_reel_corrige,
-    
-    -- 4. Le montant exact qui disparaît si on ne traite pas la virgule
-    round(sum(TRY_CAST(replace(trim(montant_vente), ',', '.') AS DOUBLE)) - sum(TRY_CAST(montant_vente AS DOUBLE)), 2) AS chiffre_affaires_perdu
-    FROM ventes;
+    round(
+        sum(TRY_CAST(replace(trim(montant_vente), ',', '.') AS DOUBLE)) - 
+        sum(TRY_CAST(montant_vente AS DOUBLE)), 
+        2
+    ) AS chiffre_affaires_perdu
+FROM ventes; 
 
-- ### Anomalie 2 : Doublons d'identifiants sur `vente_id`
-  **Fichier / Table :** `donnees/ventes.csv` / table `ventes`
-  **Constat :** 172 identifiants `vente_id` apparaissent 2 fois dans les données, représentant 344 lignes strictement identiques.
-  **Impact :** Le Chiffre d'Affaires total est artificiellement gonflé de 18 747,58 €.
-  **Traitement appliqué :** Dédoublonnement systématique au sein des requêtes SQL en utilisant la fonction de fenêtrage `ROW_NUMBER() OVER (PARTITION BY vente_id ORDER BY date_key) = 1`.
-  **Vérification :** Nous avons fait une requête SQL pour vérifier qu'il y avait bien 172 doublons : 
-    SELECT count(*) AS total_doublons
-    FROM (
-    SELECT vente_id
-    FROM ventes
-    GROUP BY vente_id
-    HAVING count(*) > 1
-    );
+### Anomalie 2 : Doublons d'identifiants sur vente_id
+**Fichier / Table :** donnees/ventes.csv / table ventes
 
-- ### Anomalie 3 : Clé client orpheline (`client_key = 9999`)
-  **Fichier / Table :** `donnees/ventes.csv` (table `ventes`) vers `donnees/clients.csv` (table `clients`)
-  **Constat :** 132 lignes de vente pointent vers un `client_key = 9999`, alors que le référentiel `clients` s'arrête à la clé 1 200.
-  **Impact :** Une jointure interne stricte (`INNER JOIN`) entre `ventes` et `clients` masque et fait disparaître 12 364,69 € de Chiffre d'Affaires.
-  **Traitement appliqué :** Utilisation obligatoire d'un `LEFT JOIN` dans l'ensemble des requêtes, en traitant la valeur `9999` sous le libellé « Client inconnu / Non renseigné ».
-  **Vérification :** Nous avons fait une requête SQL pour vérifier :
-    SELECT (SELECT count(*) FROM clients WHERE client_key = 9999) AS existe_dans_clients, count(*) AS nb_ventes_client_9999
+**Constat :** 172 identifiants vente_id apparaissent 2 fois dans les données, représentant 344 lignes strictement identiques.
+
+ **Impact :** Le chiffre d'affaires total est artificiellement gonflé de 18 747,58 €.
+
+**Traitement appliqué :** Dédoublonnement systématique au sein des requêtes SQL en utilisant la fonction de fenêtrage ROW_NUMBER() OVER (PARTITION BY vente_id ORDER BY date_key) = 1 ou une clause QUALIFY.
+
+**Vérification :** Contrôle sous DuckDB CLI de l'unicité de vente_id : confirmation que 172 identifiants apparaissent en double (344 lignes identiques au total) et que l'absence de dédoublonnage gonfle artificiellement le chiffre d'affaires de 18 747,58 €.;
+
+**Requête SQL de contrôle :**
+WITH doublons AS (
+    SELECT 
+        *,
+        row_number() OVER (PARTITION BY vente_id ORDER BY date_key) AS rang
     FROM ventes
-    WHERE client_key = 9999;
+)
+SELECT 
+    count(DISTINCT vente_id) FILTER (WHERE rang > 1) AS nb_identifiants_dupliques,
+    count(*) FILTER (WHERE rang > 1) AS nb_lignes_en_trop,
+    round(sum(TRY_CAST(replace(trim(montant_vente), ',', '.') AS DOUBLE)), 2) AS ca_brut_avec_doublons,
+    round(sum(CASE WHEN rang = 1 
+                   THEN TRY_CAST(replace(trim(montant_vente), ',', '.') AS DOUBLE) 
+                   ELSE 0 END), 2) AS ca_reel_dedoublonne,
+    round(sum(CASE WHEN rang > 1 
+                   THEN TRY_CAST(replace(trim(montant_vente), ',', '.') AS DOUBLE) 
+                   ELSE 0 END), 2) AS ca_gonfle_artificiellement
+FROM doublons;
+
+### Anomalie 3 : Clé client orpheline (client_key = 9999)
+**Fichier / Table :** donnees/ventes.csv (table ventes) vers donnees/clients.csv (table clients)
+
+**Constat :** 132 lignes de vente pointent vers un client_key = 9999, alors que le référentiel clients s'arrête à la clé 1 200.
+
+ **Impact :** Une jointure interne stricte (INNER JOIN) entre ventes et clients masque et fait disparaître 12 364,69 € de chiffre d'affaires.
+
+**Traitement appliqué :** Utilisation obligatoire d'un LEFT JOIN dans l'ensemble des requêtes d'analyse client/segment, en traitant la valeur 9999 sous le libellé « Client inconnu / Non renseigné ».
+
+**Vérification :** Contrôle sous DuckDB CLI de l'impact de la clé orpheline client_key = 9999 : confirmation que 132 ventes sont concernées et qu'une jointure classique (INNER JOIN) avec la table clients supprime silencieusement 12 364,69 € de chiffre d'affaires.
+
+**Requête SQL de contrôle :** 
+SELECT 
+    count(*) AS total_lignes_ventes,
+    round(sum(TRY_CAST(replace(trim(montant_vente), ',', '.') AS DOUBLE)), 2) AS ca_total_reel,
+    count(c.client_key) AS lignes_apres_join_classique,
+    round(sum(CASE WHEN c.client_key IS NOT NULL 
+                   THEN TRY_CAST(replace(trim(montant_vente), ',', '.') AS DOUBLE) 
+                   ELSE 0 END), 2) AS ca_apres_join_classique,
+    count(*) FILTER (WHERE c.client_key IS NULL) AS nb_ventes_orphelines,
+    round(sum(CASE WHEN c.client_key IS NULL 
+                   THEN TRY_CAST(replace(trim(montant_vente), ',', '.') AS DOUBLE) 
+                   ELSE 0 END), 2) AS ca_perdu_orphelins
+FROM ventes v
+LEFT JOIN clients c ON v.client_key = c.client_key;
 
 
 ## Ce que nous ne savons pas
