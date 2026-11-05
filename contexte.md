@@ -55,7 +55,23 @@ Les fichiers se joignent par `commande_id`, `vente_id`, `date_key`, `client_key`
 > une convention, un traitement à appliquer à chaque calcul.
 > Un **résultat chiffré** va dans `requetes/`, pas ici.
 
-- _(à compléter au fur et à mesure)_
+- ### Anomalie 1 : Format texte et séparateur décimal sur `montant_vente`
+  **Fichier / Table :** `donnees/ventes.csv` / table `ventes`
+  **Constat :** La colonne `montant_vente` est stockée sous forme de texte (`varchar`), et 130 lignes utilisent une virgule décimale (ex. `76,83`) au lieu d'un point.
+  **Impact :** Tout calcul d'agrégation direct (`SUM`, `AVG`) échoue ou ignore 12 718,20 € de Chiffre d'Affaires.
+  **Traitement appliqué :** Normalisation et conversion dans les requêtes via `TRY_CAST(replace(trim(montant_vente), ',', '.') AS DECIMAL(18,2))` sans altérer le fichier CSV source.
+
+- ### Anomalie 2 : Doublons d'identifiants sur `vente_id`
+  **Fichier / Table :** `donnees/ventes.csv` / table `ventes`
+  **Constat :** 172 identifiants `vente_id` apparaissent 2 fois dans les données, représentant 344 lignes strictement identiques.
+  **Impact :** Le Chiffre d'Affaires total est artificiellement gonflé de 18 747,58 €.
+  **Traitement appliqué :** Dédoublonnement systématique au sein des requêtes SQL en utilisant la fonction de fenêtrage `ROW_NUMBER() OVER (PARTITION BY vente_id ORDER BY date_key) = 1`.
+
+- ### Anomalie 3 : Clé client orpheline (`client_key = 9999`)
+  **Fichier / Table :** `donnees/ventes.csv` (table `ventes`) vers `donnees/clients.csv` (table `clients`)
+  **Constat :** 132 lignes de vente pointent vers un `client_key = 9999`, alors que le référentiel `clients` s'arrête à la clé 1 200.
+  **Impact :** Une jointure interne stricte (`INNER JOIN`) entre `ventes` et `clients` masque et fait disparaître 12 364,69 € de Chiffre d'Affaires.
+  **Traitement appliqué :** Utilisation obligatoire d'un `LEFT JOIN` dans l'ensemble des requêtes, en traitant la valeur `9999` sous le libellé « Client inconnu / Non renseigné ».
 
 
 ## Ce que nous ne savons pas

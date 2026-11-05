@@ -28,16 +28,16 @@
 **Prompt :**
 
 ```
-[recopiez le prompt]
+Analyse la structure et les données du fichier DuckDB (donnees/pixelshope_ia.duckdb) ou des CSV dans donnees/. Trouve-moi 3 anomalies concrètes dans les tables (par exemple des types de données bizarres comme du texte pour des montants, des valeurs nuls, des incohérences de marges ou des clés orphelines). Rédige le résumé de ces 3 anomalies sous forme de Markdown propre pour qu'on puisse l'insérer directement dans contexte.md avec le lieu, le problème, l'impact et la solution SQL.
 ```
 
 **Réponse obtenue :**
 
-[ce que l'agent a répondu, en résumé]
+L'IA a trouvé 3 anomalies majeures (montant_vente en texte avec virgule, doublons de vente_id, client_key = 9999 orphelin) avec des solutions en vues SQL et des chiffres d'impact précis.
 
 **Ce que j'ai changé / relancé :**
 
-[ce qui manquait, ce que vous avez précisé]
+Nous avons demandé une synthèse courte pour valider la compréhension avant intégration.
 
 ---
 
