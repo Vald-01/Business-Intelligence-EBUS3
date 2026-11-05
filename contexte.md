@@ -46,7 +46,7 @@ Les fichiers se joignent par `commande_id`, `vente_id`, `date_key`, `client_key`
 - `trafic.csv` ne concerne que le site : le magasin et la place de marché n'y
   figurent pas.
 - **Définition du chiffre d'affaires retenue :** _(à compléter)_
-- **Période d'analyse :** _15 novembre 2023 au 15 janvier 2026_
+- **Période d'analyse :** __
 - **Traitement des cas limites :** _(à compléter)_
 
 ## Ce que nous avons appris sur les données (règles et méthode)
