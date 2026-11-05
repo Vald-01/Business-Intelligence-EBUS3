@@ -56,11 +56,7 @@ Les fichiers se joignent par `commande_id`, `vente_id`, `date_key`, `client_key`
 > Un **résultat chiffré** va dans `requetes/`, pas ici.
 
 - _(à compléter au fur et à mesure)_
-- Anomalie 1 : Type de données textuel pour les montants de vente
-**Fichier / Table :** `ventes.csv` / table `ventes`
-**Constat :** La colonne `montant_vente` est importée en `varchar` (texte) au lieu de `double` (nombre décimal).
-**Impact :** Impossible d'exécuter des agrégations mathématiques directes (`SUM`, `AVG`) ; une tentative de calcul lève une erreur SQL.
-**Traitement appliqué :** Utilisation de `TRY_CAST(replace(montant_vente, ',', '.') AS DOUBLE)` dans toutes les requêtes SQL, sans altérer le fichier source original.
+
 
 ## Ce que nous ne savons pas
 
