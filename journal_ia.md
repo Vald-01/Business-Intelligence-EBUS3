@@ -9,10 +9,9 @@
 
 | Membre | Rôle dans le groupe | Ce qu'il a fait | Ce qu'il a vérifié |
 |---|---|---|---|
-| [nom] | Analyse et requêtes | A lancé les sessions opencode puis Claude Code, a fait les requêtes q01 à q07 | A comparé les chiffres de chaque requête avec le CA de q01 |
-| [nom] | Règles et contexte | A rédigé les règles du métier et les anomalies dans contexte.md | A vérifié que les requêtes respectaient bien les règles |
-| [nom] | Journal et rapport | A tenu le journal IA, a choisi les constats et les recommandations avec le groupe | A relu le rapport et vérifié que chaque chiffre renvoie à une requête |
-
+| Valentin | Orchestrateur et rédacteur | A organisé le travail, lancé les sessions opencode puis Claude Code, et fait rédiger le rapport | A relu le rapport et vérifié que chaque chiffre renvoie à un fichier de requetes/ |
+| Lilou | Analyste | A suivi les requêtes q01 à q07 et complété les règles de contexte.md quand une règle manquait | A comparé les chiffres de chaque requête avec le CA de q01 |
+| Arnaud | Challenger | A relu les requêtes et le rapport pour chercher ce qui ne tient pas | A contrôlé que les règles de contexte.md étaient appliquées partout, et repéré les erreurs de l'IA |
 ---
 
 ## Modèle(s) utilisé(s)
@@ -123,11 +122,11 @@ Ajoute 2 graphiques simples en HTML/SVG, sans bibliothèque : conversion web/mob
 
 **Réponse obtenue :**
 
-[...]
+L'IA a produit `rapport/index.html` : un titre qui porte le message (« Le CA progresse de 21 %, mais la marge suit moins vite : trois leviers pour la protéger »), 4 chiffres clés, un résumé exécutif de 5 lignes, la méthode avec le tableau des anomalies et les limites, nos 5 constats avec leur fichier qXX, 2 graphiques en SVG (coût d'acquisition et CA par source, conversion web / mobile), nos 3 recommandations, la feuille de route IA et la section « ce qu'il ne faut pas confier à l'IA ». Elle a aussi corrigé une formulation de notre prompt : nous avions écrit « 10 % du CA remboursé », alors que 10,06 % correspond au coût total des retours (9,42 % remboursés et 0,63 % de traitement).
 
 **Ce que j'ai changé / relancé :**
 
-[...]
+On a relu tout le rapport et vérifié chaque chiffre contre les fichiers de requetes/. Les responsables et échéances des recommandations sont des propositions de l'IA, signalées comme « à valider par le comité » : on les a gardées comme telles. On a ensuite fait relire le rapport par le challenger avant de le rendre.
 
 ---
 
@@ -135,10 +134,10 @@ Ajoute 2 graphiques simples en HTML/SVG, sans bibliothèque : conversion web/mob
 
 | Rôle | Description initiale | Modifiée ? | Pourquoi ? | Effet observé |
 |---|---|---|---|---|
-| `orchestrateur` | Valentin | Coordonne l'équipe, confie les calculs à l'analyste et fait passer le résultat au challenger | non | Ses instructions correspondaient à ce qu'on voulait | Au Prompt 2, il a relevé 6 points ambigus dans nos règles, ce qui nous a fait compléter contexte.md. Pour la q01, il a bien fait travailler l'analyste puis le challenger. |
-| `analyste` | Lilou | Interroge les données, donne la requête exacte et signale les incohérences | non | Ses consignes (toujours donner la requête et la source, ne jamais estimer) étaient déjà celles de la consigne | Il a signalé de lui-même des problèmes qu'on ne lui demandait pas : commandes partielles, remise en pourcentage, taux de trafic trop stables. Après le passage à Claude Code, on a recopié ses consignes dans nos prompts. |
-| `redacteur` | Valentin | Rédige le rapport HTML pour le comité de direction | non | À utiliser pour le rapport | [à compléter après le rapport] |
-| `challenger` | Arnaud | Cherche ce qui ne tient pas, sans pouvoir modifier ni exécuter | non | Son interdiction de modifier les fichiers nous semblait importante : il conteste, il ne corrige pas | Sur la q01, il a eu raison sur 3 points (dont le « CA fictif » des doublons, voir Erreur 1) et tort sur 1 point. Ses propres chiffres contenaient aussi une petite erreur (7,50 €) : même le contrôleur doit être vérifié. |
+| `orchestrateur` | Coordonne l'équipe, confie les calculs à l'analyste et fait passer le résultat au challenger | non | Ses instructions correspondaient à ce qu'on voulait | Au Prompt 2, il a relevé 6 points ambigus dans nos règles, ce qui nous a fait compléter contexte.md. Pour la q01, il a bien fait travailler l'analyste puis le challenger. |
+| `analyste` | Interroge les données, donne la requête exacte et signale les incohérences | non | Ses consignes (toujours donner la requête et la source, ne jamais estimer) étaient déjà celles de la consigne | Il a signalé de lui-même des problèmes qu'on ne lui demandait pas : commandes partielles, remise en pourcentage, taux de trafic trop stables. Après le passage à Claude Code, on a recopié ses consignes dans nos prompts. |
+| `redacteur` | Rédige le rapport HTML pour le comité de direction | non | À utiliser pour le rapport | Il a respecté nos constats et nos recommandations sans les modifier, et cité un fichier qXX pour chaque chiffre. Il a même corrigé une erreur de formulation dans notre propre prompt (le « 10 % du CA remboursé »). Il a par contre proposé lui-même les responsables et les échéances, qu'on a dû garder comme simples propositions. |
+| `challenger` | Cherche ce qui ne tient pas, sans pouvoir modifier ni exécuter | non | Son interdiction de modifier les fichiers nous semblait importante : il conteste, il ne corrige pas | Sur la q01, il a eu raison sur 3 points (dont le « CA fictif » des doublons, voir Erreur 1) et tort sur 1 point. Ses propres chiffres contenaient aussi une petite erreur (7,50 €) : même le contrôleur doit être vérifié. |
 
 ---
 
@@ -169,7 +168,7 @@ Ajoute 2 graphiques simples en HTML/SVG, sans bibliothèque : conversion web/mob
 - **La définition du chiffre d'affaires.** L'IA nous a présenté les options et aidés à la formuler, mais c'est nous qui avons choisi : exclure les annulées (l'argent n'a jamais été encaissé), garder seulement 2024-2025 (les ventes du 15/11/2023 et du 15/01/2026 sont des journées isolées hors calendrier) et ne pas déduire les retours du CA (ils mesurent un problème de qualité, pas les ventes).
 - **Les arbitrages sur les cas limites.** Quand l'IA nous a signalé une règle manquante (commandes partielles, coût d'acquisition des annulées, utilisation de la date d'`acquisition`), elle ne l'a pas tranchée elle-même : c'est nous qui avons décidé. Par exemple, on a choisi de ne pas utiliser la date d'`acquisition` pour récupérer les lignes à date anormale, parce qu'on ne peut pas prouver qu'elle est juste.
 - **La vérification des chiffres.** On n'a repris aucun chiffre sans contrôle : chaque CA devait retomber sur celui de q01, et les chiffres principaux ont été recalculés de façon indépendante.
-- **Le choix des constats et des recommandations.** [à compléter quand le groupe les aura choisis]
+- **Le choix des constats et des recommandations.** À partir des résultats des 7 requêtes, l'IA nous a proposé une liste de constats possibles. On a retenu 5 constats (un ou plusieurs par axe) et choisi nous-mêmes les 3 recommandations. Dans le prompt du rapport, on a interdit à l'IA de les modifier.
 
 ---
 

@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PixelShop — Le CA progresse de 21 %, mais la marge suit moins vite : trois leviers pour la protéger</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f6f6f4;
+    --surface-1: #ffffff;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --border: #e4e4e0;
+    --grid: #ececec;
+    --accent: #1b64be;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --note-bg: #fff7e6;
+    --note-border: #f2a600;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --surface-0: #111111;
+      --surface-1: #191919;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --border: #2e2e2e;
+      --grid: #2a2a2a;
+      --accent: #6aabf1;
+      --series-1: #338ced;
+      --series-2: #e76624;
+      --note-bg: #2a2416;
+      --note-border: #d28e05;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--surface-0); color: var(--text-primary);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+  header .kicker { color: var(--text-secondary); font-size: 14px; letter-spacing: .02em; margin: 0 0 8px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 12px; font-weight: 650; }
+  h2 { font-size: 21px; line-height: 1.3; margin: 48px 0 12px; font-weight: 650; }
+  h3 { font-size: 17px; line-height: 1.35; margin: 0 0 6px; font-weight: 650; }
+  p { margin: 0 0 12px; }
+  .lead { color: var(--text-secondary); font-size: 17px; margin-bottom: 0; }
+  .card {
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px;
+    padding: 20px 22px; margin: 14px 0;
+  }
+  .summary ol { margin: 0; padding-left: 22px; }
+  .summary li { margin: 4px 0; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 24px 0 0; }
+  .stat { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; }
+  .stat .label { color: var(--text-secondary); font-size: 13px; }
+  .stat .value { font-size: 24px; font-weight: 650; }
+  .stat .delta { font-size: 13px; color: var(--text-secondary); }
+  .finding .num { color: var(--text-secondary); font-size: 13px; font-weight: 600; letter-spacing: .03em; text-transform: uppercase; }
+  .proof { font-size: 13.5px; color: var(--text-secondary); border-top: 1px solid var(--border); margin-top: 12px; padding-top: 10px; }
+  code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-0); padding: 1px 5px; border-radius: 4px; }
+  .note { background: var(--note-bg); border-left: 3px solid var(--note-border); padding: 10px 14px; border-radius: 6px; font-size: 14.5px; margin: 12px 0 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { color: var(--text-secondary); font-weight: 600; font-size: 13px; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .reco th[scope=row] { width: 130px; color: var(--text-secondary); font-weight: 600; font-size: 13px; }
+  .prio { display: inline-block; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: var(--accent); color: #fff; margin-right: 8px; vertical-align: 2px; }
+  ul.tight { margin: 0 0 8px; padding-left: 20px; }
+  ul.tight li { margin: 3px 0; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .two { grid-template-columns: 1fr; } h1 { font-size: 25px; } }
+  /* graphiques */
+  figure { margin: 0; }
+  figcaption { font-weight: 650; margin-bottom: 4px; }
+  .chart { width: 100%; height: auto; display: block; margin-top: 8px; }
+  .chart .grid { stroke: var(--grid); stroke-width: 1; }
+  .chart .axis { stroke: var(--text-secondary); stroke-width: 1; }
+  .chart .tick { fill: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .chart .glabel { fill: var(--text-primary); font-size: 13px; }
+  .chart .val { fill: var(--text-primary); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+  .chart .s1 { fill: var(--series-1); }
+  .chart .s2 { fill: var(--series-2); }
+  .chart .zero { fill: var(--text-secondary); }
+  .chart .mark:hover path { opacity: .8; }
+  .legend { display: flex; gap: 18px; font-size: 13px; color: var(--text-secondary); margin-top: 6px; flex-wrap: wrap; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; background: var(--c); }
+  details { margin-top: 10px; font-size: 14px; }
+  summary { cursor: pointer; color: var(--accent); }
+  details table { margin-top: 8px; }
+  footer { margin-top: 56px; color: var(--text-secondary); font-size: 13px; border-top: 1px solid var(--border); padding-top: 14px; }
+  @media print { body { background: #fff; } .card, .stat { break-inside: avoid; } details { display: none; } }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="kicker">Audit PixelShop · Rapport au comité de direction · Période analysée : 1<sup>er</sup> janvier 2024 → 31 décembre 2025</p>
+  <h1>Le CA progresse de 21 %, mais la marge suit moins vite : trois leviers pour la protéger</h1>
+  <p class="lead">L'acquisition payante, le paiement sur mobile et les retours d'ordinateurs concentrent l'essentiel de ce qui peut être amélioré.</p>
+  <div class="stats" aria-label="Chiffres clés">
+    <div class="stat"><div class="label">CA 2024-2025</div><div class="value">874 240 €</div><div class="delta">ventes livrées · q01</div></div>
+    <div class="stat"><div class="label">Croissance du CA</div><div class="value">+21,0 %</div><div class="delta">2025 vs 2024 · q02</div></div>
+    <div class="stat"><div class="label">Taux de marge</div><div class="value">32,2 %</div><div class="delta">2025, contre 33,1 % en 2024 · q02</div></div>
+    <div class="stat"><div class="label">Coût des retours</div><div class="value">10,1 % du CA</div><div class="delta">87 906 € · q06</div></div>
+  </div>
+</header>
+
+<h2>Résumé exécutif</h2>
+<div class="card summary">
+  <ol>
+    <li>Le CA passe de 395 589 € à 478 652 € (+21,0 %), mais le taux de marge recule de 33,1 % à 32,2 %.</li>
+    <li>Smartphones et Ordinateurs font 25,8 % du CA mais seulement 14,1 % de la marge.</li>
+    <li>Le paid search absorbe 80 % du budget d'acquisition pour 22 % du CA ; l'email apporte 29 % du CA pour un coût quasi nul.</li>
+    <li>Le mobile convertit 2,3 fois moins bien que le web, surtout au moment de passer commande.</li>
+    <li>Les retours représentent 10 % du CA, et jusqu'à 19,5 % pour les Ordinateurs.</li>
+  </ol>
+</div>
+
+<h2>Les chiffres sont fiables : 8 % du montant brut a été écarté selon des règles écrites</h2>
+<div class="card">
+  <p>Le chiffre d'affaires retenu est la <strong>somme des montants réellement encaissés</strong> (après remise), sur les <strong>seules ventes livrées</strong>, du 01/01/2024 au 31/12/2025. Les données brutes contenaient des anomalies, toutes corrigées dans les requêtes sans modifier les fichiers sources :</p>
+  <table>
+    <thead><tr><th>Anomalie détectée</th><th class="n">Lignes</th><th class="n">Effet sur le CA</th></tr></thead>
+    <tbody>
+      <tr><td>Lignes de vente en double</td><td class="n">172</td><td class="n">−18 747,58 €</td></tr>
+      <tr><td>Commandes annulées (statut écrit de 6 façons différentes)</td><td class="n">488</td><td class="n">−48 810,82 €</td></tr>
+      <tr><td>Ventes hors période (journées isolées du 15/11/2023 et du 15/01/2026)</td><td class="n">54</td><td class="n">−5 560,18 €</td></tr>
+      <tr><td>Dates qui n'existent pas (30 février, 31 avril, 31 juin)</td><td class="n">67</td><td class="n">−6 648,50 €</td></tr>
+      <tr><td>Montants saisis avec une virgule (sans correction, ils disparaîtraient du total)</td><td class="n">130</td><td class="n">12 718,20 € sauvés</td></tr>
+      <tr><td><strong>Du montant brut au CA retenu</strong></td><td class="n"><strong>8 779 → 7 998</strong></td><td class="n"><strong>954 007 € → 874 240 €</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="proof">Ce qui a été vérifié : chaque analyse retombe au centime sur le même CA (874 240,16 €) ; les fichiers CSV et la base de données donnent un résultat identique, ligne à ligne (q07) ; les jointures ont été contrôlées pour ne compter aucun coût ni aucun retour deux fois (q05, q06). Les 132 ventes d'un client absent du référentiel sont gardées sous « client inconnu ». Détail : <code>requetes/q01-CA-total.md</code>, règles : <code>contexte.md</code>.</p>
+  <p><strong>Limites à connaître</strong></p>
+  <ul class="tight">
+    <li><strong>Vraie date des ventes exclues :</strong> le fichier d'acquisition contient probablement la bonne date des ventes mal datées, mais on ne peut pas le prouver. Ces ventes restent exclues (0,75 % du CA pour les dates impossibles).</li>
+    <li><strong>Données de trafic :</strong> le taux panier → commande est presque identique chaque mois (21 % sur mobile, 32 % sur web), ce qui ressemble à des chiffres générés plutôt que mesurés.</li>
+    <li><strong>Ventes à perte :</strong> 704 lignes ont une marge négative (−13 643 €). Leur cause n'a pas été établie.</li>
+    <li><strong>Produits retournés :</strong> on ne sait pas s'ils sont remis en vente. La marge réellement perdue à cause des retours ne peut donc pas être calculée.</li>
+  </ul>
+</div>
+
+<h2>Cinq constats</h2>
+
+<div class="card finding">
+  <div class="num">Performance · Constat 1</div>
+  <h3>La croissance est forte (+21 %), mais chaque euro vendu rapporte un peu moins</h3>
+  <p>Le CA passe de 395 589 € en 2024 à 478 652 € en 2025. La hausse vient surtout du nombre de commandes (+16,3 %) et un peu du panier moyen (203 € → 211 €). Dans le même temps, le taux de marge baisse de <strong>33,1 % à 32,2 %</strong> : la marge progresse de 18,0 %, moins vite que le CA.</p>
+  <p class="proof">Preuve : <code>requetes/q02-panier-moyen.md</code> — CA, marge et commandes par année et par mois, calculés sur <code>donnees/ventes.csv</code>.</p>
+</div>
+
+<div class="card finding">
+  <div class="num">Performance · Constat 2</div>
+  <h3>Smartphones et Ordinateurs font un quart du CA, mais seulement 14 % de la marge</h3>
+  <p>Ces deux catégories pèsent <strong>25,8 % du CA</strong> pour <strong>14,1 % de la marge</strong>, avec des taux de marge de 18,1 % et 17,5 %, contre 32,6 % en moyenne. À l'inverse, les Accessoires high-tech sont la première catégorie à la fois en CA et en marge (41,4 % de taux de marge).</p>
+  <p class="proof">Preuve : <code>requetes/q03-top-produits.md</code> — CA, marge et taux de marge par catégorie, calculés sur <code>donnees/ventes.csv</code> et <code>donnees/produits.csv</code>.</p>
+</div>
+
+<div class="card finding">
+  <div class="num">Acquisition · Constat 3</div>
+  <h3>Le paid search absorbe 80 % du budget d'acquisition pour 22 % du CA</h3>
+  <p>Le paid search coûte 25 955 € sur 32 266 € de coût d'acquisition total, soit <strong>13,4 centimes par euro de CA</strong>. L'email, lui, apporte <strong>29 % du CA</strong> pour 152 € de coût. Sur l'ensemble, il faut 3,7 centimes d'acquisition pour 1 € de CA.</p>
+  <figure>
+    <figcaption>Part du coût d'acquisition et part du CA, par source</figcaption>
+    <div class="legend"><span style="--c: var(--series-2)">Part du coût d'acquisition</span><span style="--c: var(--series-1)">Part du CA</span></div>
+    <svg viewBox="0 0 640 418" role="img" aria-label="Par source, part du coût d'acquisition et part du CA : paid search 80,4 % du coût et 22,2 % du CA ; affiliation 11,8 % et 5,2 % ; réseaux sociaux 7,3 % et 9,4 % ; email 0,5 % et 29,2 % ; organique 0 % et 16,9 % ; direct 0 % et 17,0 %." class="chart">
+<line x1="130.0" y1="6" x2="130.0" y2="396" class="grid"/>
+<text x="130.0" y="412" class="tick" text-anchor="middle">0 %</text>
+<line x1="242.5" y1="6" x2="242.5" y2="396" class="grid"/>
+<text x="242.5" y="412" class="tick" text-anchor="middle">25 %</text>
+<line x1="355.0" y1="6" x2="355.0" y2="396" class="grid"/>
+<text x="355.0" y="412" class="tick" text-anchor="middle">50 %</text>
+<line x1="467.5" y1="6" x2="467.5" y2="396" class="grid"/>
+<text x="467.5" y="412" class="tick" text-anchor="middle">75 %</text>
+<line x1="580.0" y1="6" x2="580.0" y2="396" class="grid"/>
+<text x="580.0" y="412" class="tick" text-anchor="middle">100 %</text>
+<text x="120" y="35.0" class="glabel" text-anchor="end">Paid search</text>
+<g class="mark"><title>Paid search — Part du coût d'acquisition : 80,4 %</title><path d="M130,10 h357.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-357.8 z" class="s2"/></g>
+<text x="497.8" y="24.0" class="val">80,4 %</text>
+<g class="mark"><title>Paid search — Part du CA : 22,2 %</title><path d="M130,32 h95.9 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-95.9 z" class="s1"/></g>
+<text x="235.9" y="46.0" class="val">22,2 %</text>
+<text x="120" y="99.0" class="glabel" text-anchor="end">Affiliation</text>
+<g class="mark"><title>Affiliation — Part du coût d'acquisition : 11,8 %</title><path d="M130,74 h49.1 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-49.1 z" class="s2"/></g>
+<text x="189.1" y="88.0" class="val">11,8 %</text>
+<g class="mark"><title>Affiliation — Part du CA : 5,2 %</title><path d="M130,96 h19.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-19.4 z" class="s1"/></g>
+<text x="159.4" y="110.0" class="val">5,2 %</text>
+<text x="120" y="163.0" class="glabel" text-anchor="end">Réseaux sociaux</text>
+<g class="mark"><title>Réseaux sociaux — Part du coût d'acquisition : 7,3 %</title><path d="M130,138 h28.9 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-28.9 z" class="s2"/></g>
+<text x="168.8" y="152.0" class="val">7,3 %</text>
+<g class="mark"><title>Réseaux sociaux — Part du CA : 9,4 %</title><path d="M130,160 h38.3 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-38.3 z" class="s1"/></g>
+<text x="178.3" y="174.0" class="val">9,4 %</text>
+<text x="120" y="227.0" class="glabel" text-anchor="end">Email</text>
+<g class="mark"><title>Email — Part du coût d'acquisition : 0,5 %</title><path d="M130,202 h0.0 a2.2,2.2 0 0 1 2.2,2.2 v15.6 a2.2,2.2 0 0 1 -2.2,2.2 h-0.0 z" class="s2"/></g>
+<text x="138.2" y="216.0" class="val">0,5 %</text>
+<g class="mark"><title>Email — Part du CA : 29,2 %</title><path d="M130,224 h127.4 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-127.4 z" class="s1"/></g>
+<text x="267.4" y="238.0" class="val">29,2 %</text>
+<text x="120" y="291.0" class="glabel" text-anchor="end">Organique</text>
+<g class="mark"><title>Organique — Part du coût d'acquisition : 0,0 %</title><rect x="130" y="266" width="1" height="20" class="zero"/></g>
+<text x="136.0" y="280.0" class="val">0,0 %</text>
+<g class="mark"><title>Organique — Part du CA : 16,9 %</title><path d="M130,288 h72.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-72.0 z" class="s1"/></g>
+<text x="212.1" y="302.0" class="val">16,9 %</text>
+<text x="120" y="355.0" class="glabel" text-anchor="end">Direct</text>
+<g class="mark"><title>Direct — Part du coût d'acquisition : 0,0 %</title><rect x="130" y="330" width="1" height="20" class="zero"/></g>
+<text x="136.0" y="344.0" class="val">0,0 %</text>
+<g class="mark"><title>Direct — Part du CA : 17,0 %</title><path d="M130,352 h72.5 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-72.5 z" class="s1"/></g>
+<text x="212.5" y="366.0" class="val">17,0 %</text>
+<line x1="130" y1="6" x2="130" y2="396" class="axis"/>
+</svg>
+    <details>
+      <summary>Voir les données</summary>
+      <table>
+        <thead><tr><th>Source</th><th class="n">CA (€)</th><th class="n">Coût (€)</th><th class="n">Part du coût</th><th class="n">Part du CA</th><th class="n">Coût pour 1 € de CA</th></tr></thead>
+        <tbody>
+          <tr><td>Paid search</td><td class="n">194 372,69</td><td class="n">25 954,86</td><td class="n">80,4 %</td><td class="n">22,2 %</td><td class="n">0,134 €</td></tr>
+          <tr><td>Affiliation</td><td class="n">45 258,09</td><td class="n">3 791,46</td><td class="n">11,8 %</td><td class="n">5,2 %</td><td class="n">0,084 €</td></tr>
+          <tr><td>Réseaux sociaux</td><td class="n">82 573,25</td><td class="n">2 367,51</td><td class="n">7,3 %</td><td class="n">9,4 %</td><td class="n">0,029 €</td></tr>
+          <tr><td>Email</td><td class="n">255 054,40</td><td class="n">151,68</td><td class="n">0,5 %</td><td class="n">29,2 %</td><td class="n">0,0006 €</td></tr>
+          <tr><td>Organique</td><td class="n">148 163,24</td><td class="n">0,00</td><td class="n">0 %</td><td class="n">16,9 %</td><td class="n">0 €</td></tr>
+          <tr><td>Direct</td><td class="n">148 818,49</td><td class="n">0,00</td><td class="n">0 %</td><td class="n">17,0 %</td><td class="n">0 €</td></tr>
+          <tr><td><strong>Total</strong></td><td class="n"><strong>874 240,16</strong></td><td class="n"><strong>32 265,51</strong></td><td class="n">100 %</td><td class="n">100 %</td><td class="n"><strong>0,037 €</strong></td></tr>
+        </tbody>
+      </table>
+    </details>
+  </figure>
+  <p class="proof">Preuve : <code>requetes/q05-acquisition-par-source.md</code> — base DuckDB, tables <code>ventes</code> et <code>acquisition</code>. Les ventes sont regroupées par commande avant la jointure ; le coût total après jointure est égal au coût d'acquisition seul (32 265,51 €).</p>
+</div>
+
+<div class="card finding">
+  <div class="num">Conversion · Constat 4</div>
+  <h3>Le mobile convertit 2,3 fois moins bien que le web, mais l'écart se réduit</h3>
+  <p>Sur 2024-2025, <strong>1,29 %</strong> des visites mobiles aboutissent à une commande, contre <strong>3,03 %</strong> sur le web. C'est vrai les 24 mois. L'écart se resserre en 2025 (1,70 % contre 2,70 %). Ce qui reste d'écart se joue au moment de passer commande : <strong>79 % des paniers mobiles sont abandonnés, contre 68 % sur le web</strong>.</p>
+  <figure>
+    <figcaption>Part des visites qui aboutissent à une commande</figcaption>
+    <div class="legend"><span style="--c: var(--series-1)">Web</span><span style="--c: var(--series-2)">Mobile</span></div>
+    <svg viewBox="0 0 640 226" role="img" aria-label="Taux de conversion visite vers commande : web 3,40 % en 2024, 2,70 % en 2025, 3,03 % sur la période ; mobile 0,90 %, 1,70 % et 1,29 %." class="chart">
+<line x1="100.0" y1="6" x2="100.0" y2="204" class="grid"/>
+<text x="100.0" y="220" class="tick" text-anchor="middle">0 %</text>
+<line x1="220.0" y1="6" x2="220.0" y2="204" class="grid"/>
+<text x="220.0" y="220" class="tick" text-anchor="middle">1 %</text>
+<line x1="340.0" y1="6" x2="340.0" y2="204" class="grid"/>
+<text x="340.0" y="220" class="tick" text-anchor="middle">2 %</text>
+<line x1="460.0" y1="6" x2="460.0" y2="204" class="grid"/>
+<text x="460.0" y="220" class="tick" text-anchor="middle">3 %</text>
+<line x1="580.0" y1="6" x2="580.0" y2="204" class="grid"/>
+<text x="580.0" y="220" class="tick" text-anchor="middle">4 %</text>
+<text x="90" y="35.0" class="glabel" text-anchor="end">2024</text>
+<g class="mark"><title>2024 — Web : 3,40 %</title><path d="M100,10 h404.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-404.0 z" class="s1"/></g>
+<text x="514.0" y="24.0" class="val">3,40 %</text>
+<g class="mark"><title>2024 — Mobile : 0,90 %</title><path d="M100,32 h104.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-104.0 z" class="s2"/></g>
+<text x="214.0" y="46.0" class="val">0,90 %</text>
+<text x="90" y="99.0" class="glabel" text-anchor="end">2025</text>
+<g class="mark"><title>2025 — Web : 2,70 %</title><path d="M100,74 h320.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-320.0 z" class="s1"/></g>
+<text x="430.0" y="88.0" class="val">2,70 %</text>
+<g class="mark"><title>2025 — Mobile : 1,70 %</title><path d="M100,96 h200.0 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-200.0 z" class="s2"/></g>
+<text x="310.0" y="110.0" class="val">1,70 %</text>
+<text x="90" y="163.0" class="glabel" text-anchor="end">2024-2025</text>
+<g class="mark"><title>2024-2025 — Web : 3,03 %</title><path d="M100,138 h359.6 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-359.6 z" class="s1"/></g>
+<text x="469.6" y="152.0" class="val">3,03 %</text>
+<g class="mark"><title>2024-2025 — Mobile : 1,29 %</title><path d="M100,160 h150.8 a4,4 0 0 1 4,4 v12 a4,4 0 0 1 -4,4 h-150.8 z" class="s2"/></g>
+<text x="260.8" y="174.0" class="val">1,29 %</text>
+<line x1="100" y1="6" x2="100" y2="204" class="axis"/>
+</svg>
+    <details>
+      <summary>Voir les données</summary>
+      <table>
+        <thead><tr><th>Canal</th><th>Année</th><th class="n">Visites</th><th class="n">Commandes</th><th class="n">Visite → panier</th><th class="n">Panier → commande</th><th class="n">Visite → commande</th></tr></thead>
+        <tbody>
+          <tr><td>Web</td><td>2024</td><td class="n">24 471</td><td class="n">832</td><td class="n">10,62 %</td><td class="n">32,00 %</td><td class="n">3,40 %</td></tr>
+          <tr><td>Web</td><td>2025</td><td class="n">28 185</td><td class="n">761</td><td class="n">8,44 %</td><td class="n">31,99 %</td><td class="n">2,70 %</td></tr>
+          <tr><td>Web</td><td>2024-2025</td><td class="n">52 656</td><td class="n">1 593</td><td class="n">9,46 %</td><td class="n">31,99 %</td><td class="n">3,03 %</td></tr>
+          <tr><td>Mobile</td><td>2024</td><td class="n">57 221</td><td class="n">515</td><td class="n">4,29 %</td><td class="n">21,00 %</td><td class="n">0,90 %</td></tr>
+          <tr><td>Mobile</td><td>2025</td><td class="n">53 529</td><td class="n">910</td><td class="n">8,09 %</td><td class="n">21,00 %</td><td class="n">1,70 %</td></tr>
+          <tr><td>Mobile</td><td>2024-2025</td><td class="n">110 750</td><td class="n">1 425</td><td class="n">6,13 %</td><td class="n">21,00 %</td><td class="n">1,29 %</td></tr>
+        </tbody>
+      </table>
+    </details>
+  </figure>
+  <p class="note">Prudence : le taux panier → commande est quasi identique chaque mois sur les deux canaux. Ces données de trafic ressemblent à des chiffres générés. Le mobile reste derrière le web chaque mois, mais l'ampleur exacte de l'écart au paiement doit être confirmée par une vraie mesure.</p>
+  <p class="proof">Preuve : <code>requetes/q04-analyse-trafic.md</code> — <code>donnees/trafic.csv</code> (site web et application mobile uniquement), mois 2024-01 à 2025-12.</p>
+</div>
+
+<div class="card finding">
+  <div class="num">Qualité · Constat 5</div>
+  <h3>Les retours représentent 10 % du CA, et près de 20 % pour les Ordinateurs</h3>
+  <p>Les retours coûtent <strong>87 906 €, soit 10,06 % du CA</strong>. Ce montant regroupe deux éléments de nature différente : <strong>82 380 € remboursés</strong> (9,42 % du CA), qui reviennent avec le produit, et <strong>5 526 € de coûts de traitement</strong> (0,63 % du CA), qui sont une perte certaine. Pour les <strong>Ordinateurs</strong>, les retours atteignent <strong>19,5 % du CA de la catégorie</strong>, et 17,5 % des articles vendus sont retournés.</p>
+  <p class="proof">Preuve : <code>requetes/q06-cout-qualite.md</code> — base DuckDB, tables <code>ventes</code>, <code>retours</code> et <code>produits</code>. Les retours sont rattachés aux ventes dédoublonnées de la période ; aucun retour n'est compté deux fois.</p>
+</div>
+
+<h2>Trois recommandations, par ordre de priorité</h2>
+<p style="color:var(--text-secondary);font-size:14.5px">Les responsables et échéances sont des propositions à valider par le comité. Aucun gain chiffré n'est annoncé : les données ne permettent pas de le mesurer à l'avance.</p>
+
+<div class="card reco">
+  <h3><span class="prio">Priorité 1</span>Réduire le paid search et renforcer l'email</h3>
+  <table>
+    <tr><th scope="row">Constat</th><td>Le paid search coûte 13,4 centimes par euro de CA et absorbe 80 % du budget d'acquisition ; l'email apporte 29 % du CA pour un coût quasi nul (constat 3).</td></tr>
+    <tr><th scope="row">Impact</th><td>Agit directement sur le premier poste de coût d'acquisition (25 955 € sur la période). La part du CA paid search qui se reporterait sur d'autres sources reste à mesurer par un test.</td></tr>
+    <tr><th scope="row">Effort</th><td>Faible : réallocation de budget, sans développement.</td></tr>
+    <tr><th scope="row">KPI</th><td>Coût d'acquisition pour 1 € de CA, par source (aujourd'hui 0,134 € en paid search, 0,037 € au total) ; CA apporté par l'email.</td></tr>
+    <tr><th scope="row">Responsable</th><td>Direction marketing.</td></tr>
+    <tr><th scope="row">Échéance</th><td>Test sur un trimestre, bilan au bout de 3 mois.</td></tr>
+  </table>
+</div>
+
+<div class="card reco">
+  <h3><span class="prio">Priorité 2</span>Simplifier le paiement mobile</h3>
+  <table>
+    <tr><th scope="row">Constat</th><td>79 % des paniers mobiles sont abandonnés, contre 68 % sur le web ; le mobile convertit 2,3 fois moins bien (constat 4).</td></tr>
+    <tr><th scope="row">Impact</th><td>Le mobile apporte deux fois plus de visites que le web (110 750 contre 52 656) : chaque point de conversion gagné porte sur le plus gros volume de trafic.</td></tr>
+    <tr><th scope="row">Effort</th><td>Moyen : développement sur l'application et le site mobile. Mettre d'abord en place une mesure fiable du tunnel (voir la réserve du constat 4).</td></tr>
+    <tr><th scope="row">KPI</th><td>Taux panier → commande sur mobile (aujourd'hui 21,0 %) ; taux visite → commande sur mobile (1,29 %).</td></tr>
+    <tr><th scope="row">Responsable</th><td>Responsable produit e-commerce.</td></tr>
+    <tr><th scope="row">Échéance</th><td>Mesure fiable sous 3 mois, puis refonte du paiement dans les 6 mois.</td></tr>
+  </table>
+</div>
+
+<div class="card reco">
+  <h3><span class="prio">Priorité 3</span>Analyser les retours d'ordinateurs avec le fournisseur</h3>
+  <table>
+    <tr><th scope="row">Constat</th><td>Les retours représentent 19,5 % du CA des Ordinateurs, dont le taux de marge est déjà le plus faible du catalogue (17,5 %) (constats 2 et 5).</td></tr>
+    <tr><th scope="row">Impact</th><td>15 969 € de retours sur 81 929 € de CA pour cette catégorie ; comprendre les causes permet de négocier avec le fournisseur ou d'ajuster l'offre.</td></tr>
+    <tr><th scope="row">Effort</th><td>Faible à moyen : analyse des motifs et des avis clients, puis rendez-vous fournisseur.</td></tr>
+    <tr><th scope="row">KPI</th><td>Coût des retours rapporté au CA des Ordinateurs (19,5 %) ; part des articles retournés (17,5 %).</td></tr>
+    <tr><th scope="row">Responsable</th><td>Responsable achats, avec le service qualité.</td></tr>
+    <tr><th scope="row">Échéance</th><td>Analyse sous 2 mois, rendez-vous fournisseur dans la foulée.</td></tr>
+  </table>
+</div>
+
+<h2>Feuille de route IA : deux usages utiles, sous contrôle humain</h2>
+<div class="two">
+  <div class="card">
+    <h3>1. Contrôler la qualité des données à chaque chargement</h3>
+    <p><strong>Données nécessaires :</strong> ventes, acquisition, retours, avec les règles de <code>contexte.md</code>.</p>
+    <p><strong>Bénéfice attendu :</strong> détecter avant tout reporting les doublons, montants mal saisis et dates impossibles. Dans cet audit, ces anomalies représentaient 79 767 € d'écart entre le montant brut et le CA réel (q01).</p>
+    <p><strong>Risques :</strong> une IA qui « corrige » seule en silence ; des fausses alertes. L'IA signale, un humain tranche, et chaque correction reste écrite dans une requête.</p>
+  </div>
+  <div class="card">
+    <h3>2. Lire les avis clients pour comprendre les retours</h3>
+    <p><strong>Données nécessaires :</strong> avis clients (note et commentaire), motifs de retour, catalogue produits.</p>
+    <p><strong>Bénéfice attendu :</strong> regrouper les causes récurrentes de retour, en commençant par les Ordinateurs, pour préparer la discussion avec le fournisseur (priorité 3).</p>
+    <p><strong>Risques :</strong> mauvaise lecture de l'ironie ou des avis courts ; conclusions tirées de trop peu de cas (14 retours d'ordinateurs) ; données personnelles dans les commentaires, à anonymiser. Les avis n'ont pas encore été analysés dans cet audit.</p>
+  </div>
+</div>
+
+<h2>Ce qu'il ne faut pas confier à l'IA</h2>
+<div class="card">
+  <ul class="tight">
+    <li><strong>Les règles du métier.</strong> La définition du CA, la période, le sort des cas limites ont été décidés par l'équipe. L'IA les propose, elle ne les fixe pas.</li>
+    <li><strong>Les arbitrages sans preuve.</strong> Exemple : utiliser la date du fichier d'acquisition pour récupérer des ventes mal datées. L'IA l'a suggéré ; l'équipe a refusé, faute de preuve.</li>
+    <li><strong>La validation des chiffres.</strong> Aucun chiffre n'est repris sans requête écrite et recalcul. L'IA s'est trompée deux fois pendant l'audit : sur le CA dû aux doublons (709 € d'écart d'explication) et en comparant à tort les retours à la marge.</li>
+    <li><strong>Les décisions budgétaires et fournisseurs.</strong> Elles engagent l'entreprise et demandent un contexte que les données n'ont pas.</li>
+    <li><strong>Les données personnelles des clients.</strong> Noms et e-mails n'ont jamais été lus ni transmis à l'IA.</li>
+  </ul>
+</div>
+
+<footer>
+  Sources : fichiers CSV de <code>donnees/</code> et base <code>donnees/pixelshope_ia.duckdb</code>, interrogés avec DuckDB v1.5.5 en lecture seule. Chaque chiffre provient d'une requête écrite et rejouable dans <code>requetes/</code> (q01 à q07) ; les règles appliquées sont dans <code>contexte.md</code>.
+</footer>
+
+</main>
+</body>
+</html>
