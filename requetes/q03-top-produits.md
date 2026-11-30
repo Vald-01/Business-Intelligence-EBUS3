@@ -119,3 +119,5 @@ Les règles retirent 27 145,59 € de marge (−8,7 %). Elles ne changent ni le 
   - les autres n'ont pas de remise.
 
   Sur ces 86 lignes, `montant_vente` vaut bien `montant_brut × (1 − remise/100)` : **le CA et la marge ne sont pas affectés**. En revanche, toute moyenne ou analyse portant sur `remise` est faussée tant qu'on ne divise pas ces valeurs par 100. Règle à ajouter dans `contexte.md`, par exemple : « si `remise` > 1, c'est un pourcentage : diviser par 100 ».
+
+  **Suite donnée :** le groupe a adopté la règle : pour toute analyse des remises, on divise par 100 les valeurs supérieures à 1 ; le CA et la marge ne changent pas. C'est écrit dans `contexte.md`, section « Les règles du métier », règle « Colonne remise », et dans « Anomalie 5 : Remise saisie tantôt en taux, tantôt en pourcentage ».
