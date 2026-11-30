@@ -35,9 +35,6 @@ Les fichiers se joignent par `commande_id`, `vente_id`, `date_key`, `client_key`
 
 > ⚠️ **La section la plus importante.** Une règle = ce qu'un nouveau venu devrait
 > connaître pour ne pas se tromper. Tout calcul doit s'y conformer.
->
-> **À compléter.** La définition du chiffre d'affaires n'est pas fournie : c'est
-> Le Chiffre d'Affaires (CA) correspond à la somme des montants réellement encaissés (montant_vente dans ventes.csv), net de remises commerciales. Les retours enregistrés dans retours.csv ne sont pas soustraits directement du CA brut pour mesurer l'activité commerciale brute, mais ils sont comptabilisés séparément dans l'axe qualité pour évaluer la marge nette perdue..
 
 - Les montants sont en euros.
 - `montant_brut` est le montant avant remise ; `montant_vente` est ce qui a
@@ -45,9 +42,14 @@ Les fichiers se joignent par `commande_id`, `vente_id`, `date_key`, `client_key`
 - `marge` = `montant_vente` − `cout_total`.
 - `trafic.csv` ne concerne que le site : le magasin et la place de marché n'y
   figurent pas.
-- **Définition du chiffre d'affaires retenue :** _(à compléter)_
-- **Période d'analyse :** __
-- **Traitement des cas limites :** _(à compléter)_
+- **Définition du chiffre d'affaires retenue :** on prend la somme de `montant_vente`, c'est-à-dire ce que le client a vraiment payé après remise. On compte uniquement les ventes livrées : les commandes annulées ne sont pas prises en compte, puisque l'argent n'a jamais été encaissé. Avant de calculer, on enlève les lignes en double (même `vente_id`), on remplace les virgules par des points dans les montants et on uniformise le statut.
+- **Période d'analyse :** du 01/01/2024 au 31/12/2025, ce qui correspond aux deux années complètes du calendrier (`dates.csv`). Les quelques ventes de début 2026 sont exclues car ce sont des mois incomplets qui fausseraient les comparaisons.
+- **Traitement des cas limites :** les ventes avec le client 9999, qui n'existe pas dans `clients.csv`, sont gardées sous "client inconnu" pour ne pas perdre de CA. On supprime les espaces en trop dans les segments clients. Comme `acquisition` compte une ligne par commande et `ventes` une ligne par article, on regroupe d'abord les ventes par commande avant de joindre les deux sinon les coûts marketing sont comptés plusieurs fois.
+- **Statuts :** les données ne contiennent que deux statuts, « livrée » et « annulée », mais écrits de plusieurs façons (livree, Livrée, LIVREE, annulee, Annulée, ANNULEE). On les met en minuscules sans accent, puis on garde `livree` et on exclut `annulee`.
+- **Période pour les autres fichiers :** pour `retours` et `avis`, on garde ceux qui concernent une vente de la période (on filtre sur la date de la vente, pas sur la date du retour ou de l'avis). Pour `acquisition`, on garde les commandes de la période. Pour `trafic`, on garde les mois de 2024-01 à 2025-12.
+- **Dates impossibles :** certaines ventes ont une date qui n'existe pas (30 février, 31 avril, 31 juin). Comme on ne peut pas savoir la vraie date, ces lignes sont exclues et leur montant est signalé.
+- **Format des montants :** seule `montant_vente` est stockée en texte avec parfois une virgule. `montant_brut`, `cout_total` et `marge` sont déjà des nombres.
+- **Coût d'acquisition des commandes annulées :** on le garde dans les coûts, car l'argent du marketing a été dépensé même si la commande a été annulée.
 
 ## Ce que nous avons appris sur les données (règles et méthode)
 
