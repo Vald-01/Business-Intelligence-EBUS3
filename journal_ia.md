@@ -9,15 +9,17 @@
 
 | Membre | Rôle dans le groupe | Ce qu'il a fait | Ce qu'il a vérifié |
 |---|---|---|---|
-| ... | ... | ... | ... |
-| ... | ... | ... | ... |
-| ... | ... | ... | ... |
+| [nom] | Analyse et requêtes | A lancé les sessions opencode puis Claude Code, a fait les requêtes q01 à q07 | A comparé les chiffres de chaque requête avec le CA de q01 |
+| [nom] | Règles et contexte | A rédigé les règles du métier et les anomalies dans contexte.md | A vérifié que les requêtes respectaient bien les règles |
+| [nom] | Journal et rapport | A tenu le journal IA, a choisi les constats et les recommandations avec le groupe | A relu le rapport et vérifié que chaque chiffre renvoie à une requête |
 
 ---
 
 ## Modèle(s) utilisé(s)
 
-[Quel modèle, quel outil, et pourquoi. Si vous en avez comparé deux, dites-le.]
+- **opencode** avec DeepSeek V4.1 Flash (gratuit) et les 4 agents fournis : pour le Prompt 2 et la requête q01.
+- **Claude Code** (dans VS Code) à partir de la q02 : le quota gratuit d'opencode était épuisé, et le modèle était très lent (24 minutes pour la seule q01). On a repris les règles et le gabarit de q01 dans chaque prompt pour garder la même méthode.
+- **Claude** (chat) comme aide à côté : pour comprendre la consigne, relire les réponses des agents, recalculer certains chiffres de façon indépendante et nous aider à structurer ce journal.
 
 ---
 
@@ -46,16 +48,17 @@ Nous avons demandé une synthèse courte pour valider la compréhension avant in
 **Prompt :**
 
 ```
-[...]
+Lis contexte.md et AGENTS.md. Ne calcule rien. Résume en 6 puces maximum les règles du métier que tu devras appliquer à chaque calcul, y compris la définition du CA et la période. Si une règle te paraît ambiguë, dis-le. 
 ```
 
 **Réponse obtenue :**
 
-[...]
+L'IA a bien résumé nos règles . Elle a aussi relevé 6 points qu'elle trouvait ambigus : la liste des statuts, la période à appliquer aux autres fichiers, le format de cout_total, le libellé du client 9999, le coût d'acquisition des commandes annulées et le traitement des retours.
+
 
 **Ce que j'ai changé / relancé :**
 
-[...]
+On a vérifié ses remarques dans les données. On a ajouté des règles dans contexte.md pour les statuts, la période des autres fichiers, les dates impossibles (30 février, 31 avril, 31 juin), le format des montants et le coût d'acquisition des annulées. On a aussi harmonisé le libellé « client inconnu ». Il avait raison sur les retours : notre définition du CA ne disait pas s'ils étaient déduits. On a ajouté la règle (les retours ne sont pas déduits du CA, ils sont analysés à part dans l'axe qualité). Ensuite, on a relancé opencode pour qu'il relise le fichier.
 
 ---
 
@@ -64,16 +67,20 @@ Nous avons demandé une synthèse courte pour valider la compréhension avant in
 **Prompt :**
 
 ```
-[...]
+Remplis requetes/q07-comparaison-csv-duckdb.md en suivant le gabarit de requetes/README.md et les règles de contexte.md.
+Question : obtient-on le même résultat en interrogeant les CSV et la base DuckDB ?
+Calcule le même indicateur deux fois : le nombre de lignes et le CA selon contexte.md. Une fois avec FROM 'donnees/ventes.csv', une fois avec FROM ventes dans la base.
+Compare aussi le type des colonnes montant_vente et date_key dans les deux voies (DESCRIBE). Explique tout écart, même petit.
+Exécute réellement les deux requêtes avec duckdb. Reste concis.
 ```
 
 **Réponse obtenue :**
 
-[...]
+Aucun écart entre les deux voies : 8 779 lignes brutes, 7 998 lignes retenues et 874 240,16 € de CA des deux côtés. `montant_vente` est lu comme du texte (VARCHAR) et `date_key` comme un entier (BIGINT) dans les deux cas. Une comparaison ligne à ligne (EXCEPT ALL) ne trouve aucune différence.
 
 **Ce que j'ai changé / relancé :**
 
-[...]
+Rien à relancer. On a vérifié que le CA de 874 240,16 € était bien le même que dans q01, et on l'a fait recalculer de façon indépendante en dehors de DuckDB : même résultat. Ce contrôle confirme que toutes nos requêtes donnent le même chiffre, qu'elles partent des CSV ou de la base.
 
 ---
 
@@ -82,16 +89,16 @@ Nous avons demandé une synthèse courte pour valider la compréhension avant in
 **Prompt :**
 
 ```
-[...]
+Dans requetes/q06-cout-qualite.md, la lecture dit que les retours sont « l'équivalent de 31 % de la marge ». Ce raisonnement est faux : un remboursement n'est pas de la marge perdue, car le produit revient. On ne sait pas s'il est remis en vente. Corrige la lecture : présente séparément le montant remboursé (part du CA) et le coût de traitement (perte certaine), et explique en une phrase pourquoi on ne peut pas calculer la marge réellement perdue avec nos données. Ne change pas les chiffres, seulement la lecture.
 ```
 
 **Réponse obtenue :**
 
-[...]
+L'IA a corrigé la lecture de q06 sans changer les chiffres. Elle présente maintenant séparément le montant remboursé (82 380,18 €, soit 9,42 % du CA) et le coût de traitement (5 525,56 €, soit 0,63 % du CA). Le remboursement, c'est du CA rendu au client, mais pas une perte sèche puisque le produit revient. Le coût de traitement, lui, est une perte certaine. Elle explique que la perte réelle se situe entre le seul coût de traitement et le remboursement plus le traitement, parce qu'aucun fichier ne dit si le produit retourné est remis en vente. Elle a aussi vérifié que la phrase des « 31 % de la marge » n'apparaissait plus nulle part.
 
 **Ce que j'ai changé / relancé :**
 
-[...]
+Rien à relancer. On a vérifié que 9,42 % + 0,63 % redonnait bien les 10,06 % du CA de départ (à l'arrondi près) et que les montants n'avaient pas bougé. On a noté qu'il faudra éviter cette comparaison avec la marge dans le rapport.
 
 ---
 
@@ -100,7 +107,18 @@ Nous avons demandé une synthèse courte pour valider la compréhension avant in
 **Prompt :**
 
 ```
-[...]
+Rédige le rapport final dans rapport/index.html en suivant .opencode/agents/redacteur.md. Utilise uniquement les chiffres de requetes/ et contexte.md, et cite le fichier qXX pour chaque constat.
+
+Nos constats :
+1. CA +21 % entre 2024 et 2025, mais taux de marge en baisse (33,1 % → 32,2 %) (q02).
+2. Smartphones et Ordinateurs : 26 % du CA pour 14 % de la marge (q03).
+3. Paid search : 80 % du coût d'acquisition pour 22 % du CA ; email : 29 % du CA pour un coût quasi nul (q05).
+4. Le mobile convertit 2,3 fois moins bien que le web (q04).
+5. Retours : 10 % du CA remboursé, 19,5 % pour les Ordinateurs (q06). Ne compare pas les retours à la marge.
+
+Nos recommandations, à ne pas modifier : 1. réduire le paid search et renforcer l'email ; 2. simplifier le paiement mobile ; 3. analyser les retours d'ordinateurs avec le fournisseur.
+
+Ajoute 2 graphiques simples en HTML/SVG, sans bibliothèque : conversion web/mobile et coût d'acquisition par source.
 ```
 
 **Réponse obtenue :**
@@ -117,10 +135,10 @@ Nous avons demandé une synthèse courte pour valider la compréhension avant in
 
 | Rôle | Description initiale | Modifiée ? | Pourquoi ? | Effet observé |
 |---|---|---|---|---|
-| `orchestrateur` | ... | oui / non | ... | ... |
-| `analyste` | ... | oui / non | ... | ... |
-| `redacteur` | ... | oui / non | ... | ... |
-| `challenger` | ... | oui / non | ... | ... |
+| `orchestrateur` | Valentin | Coordonne l'équipe, confie les calculs à l'analyste et fait passer le résultat au challenger | non | Ses instructions correspondaient à ce qu'on voulait | Au Prompt 2, il a relevé 6 points ambigus dans nos règles, ce qui nous a fait compléter contexte.md. Pour la q01, il a bien fait travailler l'analyste puis le challenger. |
+| `analyste` | Lilou | Interroge les données, donne la requête exacte et signale les incohérences | non | Ses consignes (toujours donner la requête et la source, ne jamais estimer) étaient déjà celles de la consigne | Il a signalé de lui-même des problèmes qu'on ne lui demandait pas : commandes partielles, remise en pourcentage, taux de trafic trop stables. Après le passage à Claude Code, on a recopié ses consignes dans nos prompts. |
+| `redacteur` | Valentin | Rédige le rapport HTML pour le comité de direction | non | À utiliser pour le rapport | [à compléter après le rapport] |
+| `challenger` | Arnaud | Cherche ce qui ne tient pas, sans pouvoir modifier ni exécuter | non | Son interdiction de modifier les fichiers nous semblait importante : il conteste, il ne corrige pas | Sur la q01, il a eu raison sur 3 points (dont le « CA fictif » des doublons, voir Erreur 1) et tort sur 1 point. Ses propres chiffres contenaient aussi une petite erreur (7,50 €) : même le contrôleur doit être vérifié. |
 
 ---
 
@@ -128,32 +146,36 @@ Nous avons demandé une synthèse courte pour valider la compréhension avant in
 
 ### Erreur 1 — Une erreur de chiffre
 
-- **Contexte / prompt :** [...]
-- **Réponse de l'IA :** [...]
-- **Comment je l'ai détectée :** [...]
-- **Correction :** [...]
-- **L'impact :** [ce que la correction change sur le chiffre, avant / après]
-- **Ce que j'ai appris :** [...]
+- **Contexte / prompt :** calcul du CA total étape par étape (q01)
+- **Réponse de l'IA :** elle affirmait que les doublons représentaient 18 747,58 € de « CA fictif »
+- **Comment je l'ai détectée :** le challenger a contesté ce chiffre et on a vérifié en regardant ce que devenaient les 172 lignes en double : 8 étaient des commandes annulées et 2 étaient hors période ou sur une date impossible. Elles auraient donc été retirées de toute façon.
+- **Correction :** le vrai CA fictif dû aux doublons est de 18 038,28 €. Les 709,30 € restants n'auraient jamais été comptés dans le CA.
+- **L'impact :** le CA final ne change pas (874 240,16 €), mais l'explication de l'écart dans le rapport aurait été fausse de 709,30 €
+- **Ce que j'ai appris :** un écart entre deux étapes ne veut pas dire que tout l'écart vient de cette étape, il faut aussi regarder les lignes retirées
 
 ### Erreur 2 — Une erreur de raisonnement
 
-- **Contexte / prompt :** [...]
-- **Réponse de l'IA :** [...]
-- **Comment je l'ai détectée :** [...]
-- **Correction :** [...]
-- **L'impact :** [ce que la correction change sur le chiffre, avant / après]
-- **Ce que j'ai appris :** [...]
+- **Contexte / prompt :** calcul du coût des retours par motif et par catégorie (q06).
+- **Réponse de l'IA :** les retours coûtent 87 905,74 € (10,06 % du CA), ce qui serait « l'équivalent de 31 % de la marge ».
+- **Comment je l'ai détectée :** en relisant la lecture de q06. Comparer un remboursement à la marge mélange deux choses : quand un client renvoie un produit, on lui rend son argent mais on récupère le produit. La marge réellement perdue dépend de ce que devient ce produit, et cette information n'est pas dans les données.
+- **Correction :** on a demandé à l'IA de présenter séparément le montant remboursé (82 380,18 €, une partie du CA qui repart) et le coût de traitement (5 525,56 €, la seule perte certaine), sans les comparer à la marge (Prompt 4).
+- **L'impact :** le rapport aurait affirmé que les retours font perdre près d'un tiers de la marge, ce qui n'est pas prouvé. La perte certaine est de 5 525,56 € ; le reste dépend de la revente des produits retournés.
+- **Ce que j'ai appris :** un calcul juste peut mener à une conclusion fausse. Il faut vérifier que les deux chiffres qu'on compare mesurent bien la même chose.
 
 ---
 
 ## Ce que nous n'avons pas délégué
 
-[Listez ce que vous avez gardé humain, et pourquoi. Par exemple : la définition
-du chiffre d'affaires, le choix des recommandations, la décision de publier un
-chiffre, l'arbitrage entre deux options.]
+- **La définition du chiffre d'affaires.** L'IA nous a présenté les options et aidés à la formuler, mais c'est nous qui avons choisi : exclure les annulées (l'argent n'a jamais été encaissé), garder seulement 2024-2025 (les ventes du 15/11/2023 et du 15/01/2026 sont des journées isolées hors calendrier) et ne pas déduire les retours du CA (ils mesurent un problème de qualité, pas les ventes).
+- **Les arbitrages sur les cas limites.** Quand l'IA nous a signalé une règle manquante (commandes partielles, coût d'acquisition des annulées, utilisation de la date d'`acquisition`), elle ne l'a pas tranchée elle-même : c'est nous qui avons décidé. Par exemple, on a choisi de ne pas utiliser la date d'`acquisition` pour récupérer les lignes à date anormale, parce qu'on ne peut pas prouver qu'elle est juste.
+- **La vérification des chiffres.** On n'a repris aucun chiffre sans contrôle : chaque CA devait retomber sur celui de q01, et les chiffres principaux ont été recalculés de façon indépendante.
+- **Le choix des constats et des recommandations.** [à compléter quand le groupe les aura choisis]
 
 ---
 
 ## Ce que nous ferions différemment
 
-[...]
+- **Choisir l'outil en connaissant ses limites.** Le modèle gratuit d'opencode était très lent et son quota s'est épuisé après une seule requête. On a dû changer d'outil en cours de route.
+- **Écrire toutes les règles avant de lancer la première requête.** Plusieurs règles (statuts, dates impossibles, commandes partielles, remise) ont été ajoutées au fil des réponses de l'IA. Si on avait exploré les données plus en profondeur au départ, on aurait évité des allers-retours.
+- **Demander des fichiers plus courts.** La q01 fait plus de 15 000 caractères. Tout y est justifié, mais c'est long à relire. À partir de la q02, on a demandé à l'IA de rester concise.
+- **Remplir le journal au fur et à mesure**, pour ne pas avoir à retrouver les prompts après coup.

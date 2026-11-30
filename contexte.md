@@ -42,14 +42,17 @@ Les fichiers se joignent par `commande_id`, `vente_id`, `date_key`, `client_key`
 - `marge` = `montant_vente` − `cout_total`.
 - `trafic.csv` ne concerne que le site : le magasin et la place de marché n'y
   figurent pas.
-- **Définition du chiffre d'affaires retenue :** on prend la somme de `montant_vente`, c'est-à-dire ce que le client a vraiment payé après remise. On compte uniquement les ventes livrées : les commandes annulées ne sont pas prises en compte, puisque l'argent n'a jamais été encaissé. Avant de calculer, on enlève les lignes en double (même `vente_id`), on remplace les virgules par des points dans les montants et on uniformise le statut.
-- **Période d'analyse :** du 01/01/2024 au 31/12/2025, ce qui correspond aux deux années complètes du calendrier (`dates.csv`). Les quelques ventes de début 2026 sont exclues car ce sont des mois incomplets qui fausseraient les comparaisons.
+- **Définition du chiffre d'affaires retenue :** on prend la somme de `montant_vente`, c'est-à-dire ce que le client a vraiment payé après remise. On compte uniquement les ventes livrées : les commandes annulées ne sont pas prises en compte, puisque l'argent n'a jamais été encaissé. Avant de calculer, on enlève les lignes en double (même `vente_id`), on remplace les virgules par des points dans les montants et on uniformise le statut. On ne retire pas les retours du CA : ils sont analysés à part, dans l'axe qualité (q06).
+- **Période d'analyse :** du 01/01/2024 au 31/12/2025, ce qui correspond aux deux années du calendrier (`dates.csv`). Les ventes du 15/11/2023 et du 15/01/2026 sont exclues car ce sont deux journées isolées, en dehors du calendrier, et on ne peut pas savoir si ce sont de vraies ventes ou des erreurs de saisie.
 - **Traitement des cas limites :** les ventes avec le client 9999, qui n'existe pas dans `clients.csv`, sont gardées sous "client inconnu" pour ne pas perdre de CA. On supprime les espaces en trop dans les segments clients. Comme `acquisition` compte une ligne par commande et `ventes` une ligne par article, on regroupe d'abord les ventes par commande avant de joindre les deux sinon les coûts marketing sont comptés plusieurs fois.
+- **Commandes partielles :** certaines commandes ont une partie de leurs lignes sur une date hors période ou impossible. On applique les règles ligne par ligne : on garde les lignes valides et on exclut les autres, même si la commande se retrouve comptée en partie. C'est la seule façon de rester cohérent avec le CA de q01.
+- **Colonne remise :** la remise est normalement un taux entre 0 et 1 (0,13 = 13 %), mais certaines lignes l'ont en pourcentage (de 5,5 à 37,4). Pour toute analyse des remises, on divise par 100 les valeurs supérieures à 1. Le CA et la marge ne sont pas touchés, car `montant_vente` est déjà correctement calculé sur ces lignes.
 - **Statuts :** les données ne contiennent que deux statuts, « livrée » et « annulée », mais écrits de plusieurs façons (livree, Livrée, LIVREE, annulee, Annulée, ANNULEE). On les met en minuscules sans accent, puis on garde `livree` et on exclut `annulee`.
 - **Période pour les autres fichiers :** pour `retours` et `avis`, on garde ceux qui concernent une vente de la période (on filtre sur la date de la vente, pas sur la date du retour ou de l'avis). Pour `acquisition`, on garde les commandes de la période. Pour `trafic`, on garde les mois de 2024-01 à 2025-12.
 - **Dates impossibles :** certaines ventes ont une date qui n'existe pas (30 février, 31 avril, 31 juin). Comme on ne peut pas savoir la vraie date, ces lignes sont exclues et leur montant est signalé.
 - **Format des montants :** seule `montant_vente` est stockée en texte avec parfois une virgule. `montant_brut`, `cout_total` et `marge` sont déjà des nombres.
 - **Coût d'acquisition des commandes annulées :** on le garde dans les coûts, car l'argent du marketing a été dépensé même si la commande a été annulée.
+- **Commandes de `trafic.csv` :** elles comptent les commandes passées, annulées comprises (vérifié en q04). On ne divise donc jamais le CA, qui ne compte que les livrées, par les commandes de `trafic`.
 
 ## Ce que nous avons appris sur les données (règles et méthode)
 
@@ -62,7 +65,7 @@ Les fichiers se joignent par `commande_id`, `vente_id`, `date_key`, `client_key`
 * **Constat :** La colonne `montant_vente` est stockée sous forme de texte (`varchar`), et 130 lignes utilisent une virgule décimale (ex. `76,83`) au lieu d'un point.
 * **Impact :** Tout calcul d'agrégation direct (`SUM`, `AVG`) échoue ou ignore 12 718,20 € de chiffre d'affaires.
 * **Traitement appliqué :** Normalisation et conversion systématique dans les requêtes via `TRY_CAST(replace(trim(montant_vente), ',', '.') AS DECIMAL(18,2))` sans altérer le fichier CSV source.
-* **Vérification :** Contrôle sous DuckDB CLI du format de `montant_vente` : confirmation du type `VARCHAR` et identification des 130 lignes avec séparateur virgule, démontrant qu'une conversion naïve ignore 12 718,20 € de chiffre d'affaires par rapport au montant réel corrigé (954 007,24 €).
+* **Vérification :** Contrôle sous DuckDB CLI du format de `montant_vente` : confirmation du type `VARCHAR` et identification des 130 lignes avec séparateur virgule, démontrant qu'une conversion naïve ignore 12 718,20 € de chiffre d'affaires par rapport au montant toutes lignes confondues après conversion (954 007,24 €). Attention : ce montant contient encore les doublons, les annulées et les dates hors période. Le CA retenu est de 874 240,16 € (voir q01).
 * **Requête SQL de contrôle :**
 SELECT 
     count(*) AS total_lignes,
@@ -81,7 +84,7 @@ FROM ventes;
 
 **Constat :** 172 identifiants vente_id apparaissent 2 fois dans les données, représentant 344 lignes strictement identiques.
 
- **Impact :** Le chiffre d'affaires total est artificiellement gonflé de 18 747,58 €.
+ **Impact :** Le chiffre d'affaires total est artificiellement gonflé de 18 747,58 €. Dans le périmètre du CA (livrées, 2024-2025), l'effet réel est de 18 038,28 € : les 709,30 € restants portent sur des lignes exclues de toute façon (voir q01).
 
 **Traitement appliqué :** Dédoublonnement systématique au sein des requêtes SQL en utilisant la fonction de fenêtrage ROW_NUMBER() OVER (PARTITION BY vente_id ORDER BY date_key) = 1 ou une clause QUALIFY.
 
@@ -113,7 +116,7 @@ FROM doublons;
 
  **Impact :** Une jointure interne stricte (INNER JOIN) entre ventes et clients masque et fait disparaître 12 364,69 € de chiffre d'affaires.
 
-**Traitement appliqué :** Utilisation obligatoire d'un LEFT JOIN dans l'ensemble des requêtes d'analyse client/segment, en traitant la valeur 9999 sous le libellé « Client inconnu / Non renseigné ».
+**Traitement appliqué :** Utilisation obligatoire d'un LEFT JOIN dans l'ensemble des requêtes d'analyse client/segment, en traitant la valeur 9999 sous le libellé « client inconnu ».
 
 **Vérification :** Contrôle sous DuckDB CLI de l'impact de la clé orpheline client_key = 9999 : confirmation que 132 ventes sont concernées et qu'une jointure classique (INNER JOIN) avec la table clients supprime silencieusement 12 364,69 € de chiffre d'affaires.
 
@@ -133,6 +136,28 @@ FROM ventes v
 LEFT JOIN clients c ON v.client_key = c.client_key;
 
 
+### Anomalie 4 : Dates hors période et dates impossibles
+**Fichier / Table :** donnees/ventes.csv / table ventes
+
+**Constat :** des ventes sont datées du 15/11/2023 et du 15/01/2026, en dehors du calendrier `dates.csv`, et d'autres ont une date qui n'existe pas (20240230, 20240431, 20250631).
+
+**Impact :** dans le périmètre des ventes livrées, 5 560,18 € sont hors période et 6 648,50 € sont sur des dates impossibles (voir q01).
+
+**Traitement appliqué :** filtre `date_key BETWEEN 20240101 AND 20251231`, puis exclusion des dates qui ne passent pas `try_strptime(CAST(date_key AS VARCHAR), '%Y%m%d')`. Les montants exclus sont chiffrés dans q01.
+
+### Anomalie 5 : Remise saisie tantôt en taux, tantôt en pourcentage
+**Fichier / Table :** donnees/ventes.csv / table ventes
+
+**Constat :** la colonne `remise` est un taux entre 0 et 1 pour la plupart des lignes, mais 86 lignes l'ont en pourcentage (de 5,5 à 37,4).
+
+**Impact :** aucun sur le CA ni sur la marge, car `montant_vente` est bien calculé sur ces lignes. Par contre, toute moyenne des remises serait faussée (voir q03).
+
+**Traitement appliqué :** pour toute analyse des remises, on divise par 100 les valeurs supérieures à 1.
+
 ## Ce que nous ne savons pas
 
-- _(à compléter honnêtement : ce qu'on devrait vérifier et qu'on n'a pas vérifié)_
+- **La vraie date des lignes exclues.** Pour les ventes hors période ou à date impossible, la date de la commande dans `acquisition` est valide, et les retours tombent toujours 3 à 21 jours après cette date (q05, q06). `acquisition` contient donc probablement la bonne date. On ne l'a pas utilisée, parce qu'on ne peut pas le prouver et que l'effet reste faible (0,75 % du CA pour les dates impossibles, q01). C'est une piste d'amélioration.
+- **La fiabilité de `trafic.csv`.** Le taux panier → commande est presque identique tous les mois (21 % sur mobile, 32 % sur web, q04). Ça ressemble à des chiffres générés à partir d'un taux fixe plutôt qu'à de vraies mesures. Les conclusions sur cette étape du tunnel sont donc à prendre avec prudence.
+- **La cause des ventes à perte.** 704 lignes ont une marge négative (−13 642,73 €, q03), surtout en Beauté et en Ordinateurs. On ne sait pas si ça vient des remises, d'une erreur de coût ou de promotions volontaires.
+- **Le coût réel d'un retour.** On connaît le montant remboursé et le coût de traitement, mais pas ce que devient le produit retourné (remis en vente ou perdu). On ne peut donc pas calculer la marge réellement perdue à cause des retours, seulement le montant remboursé.
+- **Les 288 commandes avec un coût d'acquisition mais sans CA** (2 014,85 €, q05) : 259 annulées et 29 dont toutes les lignes ont une date anormale. Leur coût est gardé, conformément à nos règles.
