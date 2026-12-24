@@ -97,7 +97,7 @@ ORDER BY mois NULLS LAST;
 
 Par année : 2024 → marge 130 812,69 € (33,1 %) · 2025 → marge 154 359,75 € (32,2 %).
 
-**La lecture** — De 2024 à 2025, le CA progresse de **+21,0 %**. Cette hausse vient surtout du volume (commandes **+16,3 %**) et un peu du panier (**203,18 → 211,33 €, +4,0 %**). La marge progresse moins vite (+18,0 %) : le taux perd 0,9 point. Le **mobile** porte la croissance (479 → 853 commandes, +71 % de CA). Le panier de la **marketplace** recule (−8,8 %) et le **magasin** perd des commandes (−11,7 %). Chaque année, on observe un creux en août et un pic en novembre-décembre (≈ 27 % du CA annuel sur ces deux mois).
+**La lecture** — De 2024 à 2025, le CA progresse de **+21,0 %**. Cette hausse vient surtout du volume (commandes **+16,3 %**) et un peu du panier (**203,18 → 211,33 €, +4,0 %**). La marge progresse moins vite (+18,0 %) : le taux perd 0,8 point (33,07 % → 32,25 %, voir q10). Le **mobile** porte la croissance (479 → 853 commandes, +71 % de CA). Le panier de la **marketplace** recule (−8,8 %) et le **magasin** perd des commandes (−11,7 %). Chaque année, on observe un creux en août et un pic en novembre-décembre (≈ 27 % du CA annuel sur ces deux mois).
 
 **La vérification**
 

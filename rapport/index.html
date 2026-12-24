@@ -101,7 +101,7 @@
 <header>
   <p class="kicker">Audit PixelShop · Rapport au comité de direction · Période analysée : 1<sup>er</sup> janvier 2024 → 31 décembre 2025</p>
   <h1>Le CA progresse de 21 % en 2025 ; l'acquisition payante, la conversion mobile et les retours d'ordinateurs sont les trois points à travailler</h1>
-  <p class="lead">Le taux de marge recule légèrement (33,1 % → 32,2 %, q02) ; sa cause n'a pas été analysée dans cet audit. Les trois points ci-dessous portent sur d'autres coûts et sur la conversion, pas sur cette marge.</p>
+  <p class="lead">Le taux de marge baisse de 33,1 % à 32,2 % (q02). Cette baisse vient surtout du poids croissant des Ordinateurs, une catégorie à faible marge (q10).</p>
   <div class="stats" aria-label="Chiffres clés">
     <div class="stat"><div class="label">CA 2024-2025</div><div class="value">874 240 €</div><div class="delta">ventes livrées · q01</div></div>
     <div class="stat"><div class="label">Croissance du CA</div><div class="value">+21,0 %</div><div class="delta">2025 vs 2024 · q02</div></div>
@@ -154,8 +154,8 @@
 <div class="card finding">
   <div class="num">Performance · Constat 1</div>
   <h3>La croissance est forte (+21 %), mais chaque euro vendu rapporte un peu moins</h3>
-  <p>Le CA passe de 395 589 € en 2024 à 478 652 € en 2025. La hausse vient surtout du nombre de commandes (+16,3 %) et un peu du panier moyen (203 € → 211 €). Dans le même temps, le taux de marge baisse de <strong>33,1 % à 32,2 %</strong> : la marge progresse de 18,0 %, moins vite que le CA.</p>
-  <p class="proof">Preuve : <code>requetes/q02-panier-moyen.md</code> — CA, marge et commandes par année et par mois, calculés sur <code>donnees/ventes.csv</code>.</p>
+  <p>Le CA passe de 395 589 € en 2024 à 478 652 € en 2025. La hausse vient surtout du nombre de commandes (+16,3 %) et un peu du panier moyen (203 € → 211 €). Dans le même temps, le taux de marge baisse de <strong>33,1 % à 32,2 %</strong> : la marge progresse de 18,0 %, moins vite que le CA. La décomposition attribue −0,714 point à l'effet mix et −0,105 point à l'effet taux. La part des Ordinateurs dans le CA passe de 6,79 % en 2024 à 11,50 % en 2025, tandis que leur taux de marge recule de 19,40 % à 16,53 % (q10).</p>
+  <p class="proof">Preuve : <code>requetes/q02-panier-moyen.md</code> — CA, marge et commandes par année et par mois, calculés sur <code>donnees/ventes.csv</code> ; <code>requetes/q10-baisse-marge.md</code> — décomposition de la variation du taux de marge par catégorie.</p>
 </div>
 
 <div class="card finding">
@@ -285,7 +285,7 @@
     </details>
   </figure>
   <p class="note">Prudence : la part des ajouts au panier qui aboutissent à une commande est quasi identique chaque mois (21 % sur mobile, 32 % sur web, q04). Ces données de trafic ressemblent à des chiffres générés. Or c'est sur cette étape que repose tout l'écart restant en 2025. Le mobile reste derrière le web chaque mois, mais l'ampleur de l'écart doit être confirmée par une vraie mesure.</p>
-  <p class="proof">Preuve : <code>requetes/q04-analyse-trafic.md</code> (taux par canal et par année) et <code>requetes/q08-verifications-complementaires.md</code> (ratios web ÷ mobile) — <code>trafic.csv</code> et table <code>trafic</code>, identiques (site web et application mobile uniquement), mois 2024-01 à 2025-12.</p>
+  <p class="proof">Preuve : <code>requetes/q04-analyse-trafic.md</code> (taux par canal et par année) et <code>requetes/q08-verifications-complementaires.md</code> (ratios web ÷ mobile) — <code>trafic.csv</code> et table <code>trafic</code>, identiques (canaux web et mobile du site), mois 2024-01 à 2025-12.</p>
 </div>
 
 <div class="card finding">
@@ -297,7 +297,8 @@
     <li><strong>5 526 € de traitement, soit 0,63 % du CA</strong> : la seule perte certaine (q06).</li>
   </ul>
   <p>Le CA de 874 240 € est calculé <strong>avant retours</strong>. Pour les <strong>Ordinateurs</strong>, retours remboursés et traités atteignent <strong>19,5 % du CA de la catégorie</strong>, et 17,5 % des lignes vendues sont retournées (q06). Ces 14 retours se partagent entre 8 « produits défectueux » (10 086 €) et 6 « erreurs de commande » (5 883 €) (q08).</p>
-  <p class="proof">Preuve : <code>requetes/q06-cout-qualite.md</code> et <code>requetes/q08-verifications-complementaires.md</code> (motifs des Ordinateurs) — base DuckDB, tables <code>ventes</code>, <code>retours</code> et <code>produits</code>. Les retours sont rattachés aux ventes dédoublonnées de la période ; aucun retour n'est compté deux fois.</p>
+  <p>Sur les ventes retenues, les avis associés à un retour ont une note moyenne de 1,68/5, contre 4,10/5 sans retour (q09). Cet écart est descriptif et ne prouve pas que l'un cause l'autre.</p>
+  <p class="proof">Preuve : <code>requetes/q06-cout-qualite.md</code> et <code>requetes/q08-verifications-complementaires.md</code> (coût et motifs des retours d'Ordinateurs), ainsi que <code>requetes/q09-avis-clients.md</code> (notes selon la présence d'un retour) — base DuckDB, tables <code>ventes</code>, <code>retours</code>, <code>produits</code> et <code>avis</code>. Les retours sont rattachés aux ventes dédoublonnées de la période ; aucun retour n'est compté deux fois.</p>
 </div>
 
 <h2>Trois recommandations, par ordre de priorité</h2>
@@ -320,7 +321,7 @@
   <table>
     <tr><th scope="row">Constat</th><td>Le mobile convertit 1,29 % de ses visites en commandes, contre 3,03 % sur le web (q04) ; l'écart est de 1,6 fois en 2025 (q08). Mais la part des ajouts au panier qui aboutissent à une commande est quasi identique chaque mois : les données actuelles sont suspectes (q04).</td></tr>
     <tr><th scope="row">Impact</th><td>Le mobile apporte deux fois plus de visites que le web (110 750 contre 52 656, q04). Une mesure fiable dira à quelle étape agir, avant d'engager un développement.</td></tr>
-    <tr><th scope="row">Effort</th><td>Moyen : mise en place d'un outil de mesure du tunnel sur l'application et le site mobile.</td></tr>
+    <tr><th scope="row">Effort</th><td>Moyen : mise en place d'un outil de mesure du tunnel sur les canaux web et mobile du site.</td></tr>
     <tr><th scope="row">KPI</th><td>Par canal, mesurés indépendamment : part des visites avec un ajout au panier ; part des ajouts au panier qui aboutissent à une commande.</td></tr>
     <tr><th scope="row">Responsable</th><td>Responsable produit e-commerce, avec l'équipe data.</td></tr>
     <tr><th scope="row">Échéance</th><td>Mesure en place sous 3 mois ; décision d'investissement ensuite.</td></tr>
@@ -331,7 +332,7 @@
   <h3><span class="prio">Priorité 3</span>Retours d'ordinateurs : traiter les défauts avec le fournisseur et revoir les fiches produits</h3>
   <table>
     <tr><th scope="row">Constat</th><td>Retours remboursés et traités : 19,5 % du CA des Ordinateurs (q06). Sur 14 retours : 8 « produits défectueux » (10 086 €) et 6 « erreurs de commande » (5 883 €) (q08). <strong>Ce constat repose sur 14 retours seulement.</strong></td></tr>
-    <tr><th scope="row">Impact</th><td>15 969 € de retours remboursés et traités sur 81 929 € de CA pour la catégorie (q06). Les défauts relèvent du fournisseur ; les erreurs de commande, des fiches produits.</td></tr>
+    <tr><th scope="row">Impact</th><td>15 969 € de retours remboursés et traités sur 81 929 € de CA pour la catégorie (q06). Les défauts relèvent du fournisseur ; les erreurs de commande peuvent venir des fiches produits, sans que cela soit prouvé.</td></tr>
     <tr><th scope="row">Effort</th><td>Faible : rendez-vous fournisseur sur les produits défectueux ; relecture des fiches des ordinateurs concernés.</td></tr>
     <tr><th scope="row">KPI</th><td>Retours remboursés et traités rapportés au CA des Ordinateurs (19,5 %, q06), suivis par motif ; part des lignes retournées (17,5 %, q06).</td></tr>
     <tr><th scope="row">Responsable</th><td>Responsable achats (défauts) et équipe catalogue (fiches produits).</td></tr>
@@ -344,14 +345,14 @@
   <div class="card">
     <h3>1. Contrôler la qualité des données à chaque chargement</h3>
     <p><strong>Données nécessaires :</strong> ventes, acquisition, retours, avec les règles de <code>contexte.md</code>.</p>
-    <p><strong>Bénéfice attendu :</strong> détecter avant tout reporting les doublons, montants mal saisis et dates impossibles. Dans cet audit, les doublons et les dates impossibles représentaient à eux seuls 25 396 € (18 747,58 € + 6 648,50 €, q01).</p>
+    <p><strong>Bénéfice attendu :</strong> détecter avant tout reporting les doublons, montants mal saisis et dates impossibles. Dans cet audit, les doublons et les dates impossibles représentaient à eux seuls 25 396 € (18 747,58 € + 6 648,50 €, q01). Sans ces contrôles, le CA et sa croissance présentés au constat 1 seraient erronés (q01, q02).</p>
     <p><strong>Risques :</strong> une IA qui « corrige » seule en silence ; des fausses alertes. L'IA signale, un humain tranche, et chaque correction reste écrite dans une requête.</p>
   </div>
   <div class="card">
     <h3>2. Lire les avis clients pour comprendre les retours</h3>
     <p><strong>Données nécessaires :</strong> avis clients (note et commentaire), motifs de retour, catalogue produits.</p>
-    <p><strong>Bénéfice attendu :</strong> regrouper les causes récurrentes de retour, en commençant par les Ordinateurs, pour préparer la discussion avec le fournisseur (priorité 3).</p>
-    <p><strong>Risques :</strong> mauvaise lecture de l'ironie ou des avis courts ; conclusions tirées de trop peu de cas (14 retours d'ordinateurs) ; données personnelles dans les commentaires, à anonymiser. Les avis n'ont pas encore été analysés dans cet audit.</p>
+    <p><strong>Bénéfice attendu :</strong> analyser les commentaires des Vêtements, qui cumulent le plus d'avis (301, q09), afin d'identifier des thèmes à vérifier et de prioriser les pistes d'amélioration, en lien avec le constat 5. Dans cet audit, seules les notes ont été analysées, pas les commentaires.</p>
+    <p><strong>Risques :</strong> mauvaise lecture de l'ironie ou des avis courts, thèmes non représentatifs, et données personnelles dans les commentaires à anonymiser. Les notes associées aux ventes avec retour sont plus basses (q09), mais cela ne démontre ni la cause des retours ni l'effet d'une amélioration.</p>
   </div>
 </div>
 
@@ -367,7 +368,7 @@
 </div>
 
 <footer>
-  Sources : fichiers CSV de <code>donnees/</code> et base <code>donnees/pixelshope_ia.duckdb</code>, interrogés avec DuckDB v1.5.5 en lecture seule. Chaque chiffre provient d'une requête écrite et rejouable dans <code>requetes/</code> (q01 à q08) ; les règles appliquées sont dans <code>contexte.md</code>.
+  Sources : fichiers CSV de <code>donnees/</code> et base <code>donnees/pixelshope_ia.duckdb</code>, interrogés avec DuckDB v1.5.5 en lecture seule. Chaque chiffre provient d'une requête écrite et rejouable dans <code>requetes/</code> (q01 à q10) ; les règles appliquées sont dans <code>contexte.md</code>.
 </footer>
 
 </main>
