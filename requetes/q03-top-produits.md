@@ -21,7 +21,7 @@ La marge est la colonne `marge`, qui correspond bien à `montant_vente − cout_
 CREATE TEMP VIEW ventes_propres AS
 WITH source AS (
     SELECT
-        v.vente_id, v.commande_id, v.date_key, v.statut, v.marge,
+        v.vente_id, v.commande_id, v.date_key, v.statut, v.marge, v.remise,
         p.produit_key, p.nom AS produit, p.categorie,
         TRY_CAST(replace(trim(v.montant_vente), ',', '.') AS DECIMAL(18,2)) AS montant
     FROM 'donnees/ventes.csv' v
@@ -112,7 +112,7 @@ Les règles retirent 27 145,59 € de marge (−8,7 %). Elles ne changent ni le 
 
 **Points d'attention**
 
-- **704 lignes vendues à perte** (−13 642,73 € de marge cumulée), présentes dans toutes les catégories sauf Vêtements. Elles sont fréquentes en Beauté (19,9 % des lignes) et en Ordinateurs (18,8 %), et pèsent le plus en Chaussures (−3 090,96 €). La remise moyenne y est plus forte (0,65 contre 0,30), mais cette moyenne est biaisée par l'anomalie ci-dessous. La cause n'a pas été analysée.
+- **704 lignes vendues à perte** (−13 642,73 € de marge cumulée), présentes dans toutes les catégories sauf Vêtements. Elles sont fréquentes en Beauté (19,9 % des lignes) et en Ordinateurs (18,8 %), et pèsent le plus en Chaussures (−3 090,96 €). Calculée sur la colonne brute, la remise moyenne y semble plus forte (0,65 contre 0,30), mais cette moyenne est biaisée par l'anomalie ci-dessous. Une fois la remise normalisée, l'écart est de 0,178 contre 0,113, et les pertes se concentrent sur les fortes remises. Requêtes et chiffres détaillés : blocs C, D et E ci-dessous.
 - **Anomalie sur `remise` — règle absente de `contexte.md`.** Sur les 8 607 lignes dédoublonnées :
   - 4 445 lignes ont un taux entre 0,05 et 0,4 ;
   - **86 lignes ont une remise saisie en pourcentage** (5,5 à 37,4) ;
@@ -121,3 +121,111 @@ Les règles retirent 27 145,59 € de marge (−8,7 %). Elles ne changent ni le 
   Sur ces 86 lignes, `montant_vente` vaut bien `montant_brut × (1 − remise/100)` : **le CA et la marge ne sont pas affectés**. En revanche, toute moyenne ou analyse portant sur `remise` est faussée tant qu'on ne divise pas ces valeurs par 100. Règle à ajouter dans `contexte.md`, par exemple : « si `remise` > 1, c'est un pourcentage : diviser par 100 ».
 
   **Suite donnée :** le groupe a adopté la règle : pour toute analyse des remises, on divise par 100 les valeurs supérieures à 1 ; le CA et la marge ne changent pas. C'est écrit dans `contexte.md`, section « Les règles du métier », règle « Colonne remise », et dans « Anomalie 5 : Remise saisie tantôt en taux, tantôt en pourcentage ».
+
+---
+
+## Requêtes des points d'attention
+
+Les chiffres des deux points ci-dessus sont produits par les requêtes suivantes, exécutées sur les CSV (DuckDB v1.5.5). Elles réutilisent la vue `ventes_propres` du début du fichier, sauf le bloc D, qui porte sur les 8 607 lignes dédoublonnées, quel que soit leur statut.
+
+*C. Ventes à perte, par catégorie*
+
+```sql
+SELECT coalesce(categorie, 'TOTAL') AS categorie,
+       count(*)                                              AS lignes,
+       count(*) FILTER (WHERE marge < 0)                     AS lignes_a_perte,
+       round(100.0 * count(*) FILTER (WHERE marge < 0) / count(*), 1) AS pct_lignes,
+       round(sum(marge) FILTER (WHERE marge < 0), 2)         AS marge_perdue
+FROM ventes_propres
+GROUP BY ROLLUP (categorie)
+ORDER BY categorie IS NULL DESC, marge_perdue;
+```
+
+| Catégorie | Lignes | Lignes à perte | % des lignes | Marge des lignes à perte (€) |
+|---|---:|---:|---:|---:|
+| **Total** | **7 998** | **704** | **8,8 %** | **−13 642,73** |
+| Chaussures | 860 | 125 | 14,5 % | −3 090,96 |
+| Beauté | 1 429 | 284 | 19,9 % | −2 726,98 |
+| Smartphones | 199 | 33 | 16,6 % | −2 536,24 |
+| Fitness | 515 | 56 | 10,9 % | −1 821,97 |
+| Ordinateurs | 80 | 15 | 18,8 % | −1 193,10 |
+| Cuisine | 677 | 36 | 5,3 % | −1 033,12 |
+| Accessoires high-tech | 1 250 | 121 | 9,7 % | −787,83 |
+| Décoration | 692 | 29 | 4,2 % | −426,64 |
+| Outdoor | 360 | 5 | 1,4 % | −25,89 |
+| Vêtements | 1 936 | 0 | 0,0 % | — |
+
+*D. Anomalie sur `remise` (8 607 lignes dédoublonnées)*
+
+```sql
+WITH d AS (
+    SELECT * FROM 'donnees/ventes.csv'
+    QUALIFY row_number() OVER (PARTITION BY vente_id ORDER BY date_key) = 1
+)
+SELECT count(*)                                         AS lignes,
+       count(*) FILTER (WHERE remise = 0)               AS sans_remise,
+       count(*) FILTER (WHERE remise > 0 AND remise <= 1) AS remise_en_taux,
+       min(remise) FILTER (WHERE remise > 0 AND remise <= 1) AS taux_min,
+       max(remise) FILTER (WHERE remise > 0 AND remise <= 1) AS taux_max,
+       count(*) FILTER (WHERE remise > 1)               AS remise_en_pourcentage,
+       min(remise) FILTER (WHERE remise > 1)            AS pct_min,
+       max(remise) FILTER (WHERE remise > 1)            AS pct_max,
+       -- montant_vente est-il bien calculé avec remise / 100 sur ces lignes ?
+       round(max(abs(TRY_CAST(replace(trim(montant_vente), ',', '.') AS DOUBLE)
+                     - montant_brut * (1 - remise / 100))) FILTER (WHERE remise > 1), 3) AS ecart_max
+FROM d;
+```
+
+| Lignes | Sans remise | Remise en taux | Plage | Remise en pourcentage | Plage | Écart max. sur `montant_vente` |
+|---:|---:|---:|---|---:|---|---:|
+| 8 607 | 4 076 | 4 445 | 0,05 → 0,40 | **86** | 5,5 → 37,4 | 0,005 € |
+
+Sur les 8 779 lignes brutes, on compte 87 remises en pourcentage : 1 doublon en plus. L'écart maximal de 0,005 € est un arrondi. Sur ces 86 lignes, `montant_vente` vaut bien `montant_brut × (1 − remise/100)` : le CA et la marge ne sont pas touchés.
+
+*E. Marge selon la remise (remise normalisée : divisée par 100 si elle est supérieure à 1)*
+
+```sql
+WITH x AS (
+    SELECT *, CASE WHEN remise > 1 THEN remise / 100 ELSE remise END AS remise_taux
+    FROM ventes_propres
+)
+SELECT CASE WHEN remise_taux = 0    THEN '0. sans remise'
+            WHEN remise_taux < 0.10 THEN '1. moins de 10 %'
+            WHEN remise_taux < 0.20 THEN '2. 10 à 20 %'
+            WHEN remise_taux < 0.30 THEN '3. 20 à 30 %'
+            ELSE                         '4. 30 % et plus' END AS tranche,
+       count(*)                                        AS lignes,
+       round(sum(montant), 2)                          AS ca,
+       round(sum(marge), 2)                            AS marge,
+       round(100 * sum(marge) / sum(montant), 1)       AS taux_marge_pct,
+       count(*) FILTER (WHERE marge < 0)               AS lignes_a_perte,
+       round(sum(marge) FILTER (WHERE marge < 0), 2)   AS marge_des_pertes
+FROM x
+GROUP BY ROLLUP (tranche)
+ORDER BY tranche NULLS LAST;
+
+-- Remise moyenne des lignes à perte et des autres, brute puis normalisée
+SELECT round(avg(remise) FILTER (WHERE marge < 0), 3)  AS brute_perte,
+       round(avg(remise) FILTER (WHERE marge >= 0), 3) AS brute_autres,
+       round(avg(CASE WHEN remise > 1 THEN remise / 100 ELSE remise END) FILTER (WHERE marge < 0), 3)  AS normalisee_perte,
+       round(avg(CASE WHEN remise > 1 THEN remise / 100 ELSE remise END) FILTER (WHERE marge >= 0), 3) AS normalisee_autres
+FROM ventes_propres;
+```
+
+| Tranche de remise | Lignes | CA (€) | Marge (€) | Taux de marge | Lignes à perte | Marge des lignes à perte (€) |
+|---|---:|---:|---:|---:|---:|---:|
+| Sans remise | 3 797 | 460 844,44 | 189 303,43 | **41,1 %** | 184 | −694,45 |
+| Moins de 10 % | 594 | 71 090,79 | 24 863,96 | 35,0 % | 52 | −386,36 |
+| 10 à 20 % | 1 214 | 137 879,86 | 39 045,02 | 28,3 % | 153 | −1 984,57 |
+| 20 à 30 % | 1 160 | 97 099,80 | 23 359,01 | 24,1 % | 124 | −2 377,67 |
+| 30 % et plus | 1 233 | 107 325,27 | 8 601,02 | **8,0 %** | 191 | **−8 199,68** |
+| **Total** | **7 998** | **874 240,16** | **285 172,44** | **32,6 %** | **704** | **−13 642,73** |
+
+Remise moyenne des lignes à perte : 0,647 en brut et **0,178 une fois normalisée**, contre 0,296 et **0,113** pour les autres lignes.
+
+**Lecture** :
+- Le taux de marge baisse à chaque tranche de remise : 41,1 % sans remise, 8,0 % à partir de 30 %.
+- Les lignes sans remise ne pèsent que 694,45 € des 13 642,73 € de pertes (5 %). Les lignes à 30 % de remise et plus en pèsent 8 199,68 € (60 %).
+- Les remises sont donc la piste principale pour expliquer les ventes à perte. Les données ne disent pas si ces remises étaient voulues (promotions) ou non.
+
+**Vérification** : les tranches redonnent les totaux du bloc A (7 998 lignes, 874 240,16 € de CA, 285 172,44 € de marge) et du bloc C (704 lignes, −13 642,73 €).

@@ -88,7 +88,7 @@ FROM ventes;
 
 **Traitement appliqué :** Dédoublonnement systématique au sein des requêtes SQL en utilisant la fonction de fenêtrage ROW_NUMBER() OVER (PARTITION BY vente_id ORDER BY date_key) = 1 ou une clause QUALIFY.
 
-**Vérification :** Contrôle sous DuckDB CLI de l'unicité de vente_id : confirmation que 172 identifiants apparaissent en double (344 lignes identiques au total) et que l'absence de dédoublonnage gonfle artificiellement le chiffre d'affaires de 18 747,58 €.;
+**Vérification :** Contrôle sous DuckDB CLI de l'unicité de vente_id : confirmation que 172 identifiants apparaissent en double (344 lignes identiques au total) pour 18 747,58 € de lignes en trop. Dans le périmètre du CA, l'absence de dédoublonnage le gonflerait de 18 038,28 € (voir Impact ci-dessus et q01).
 
 **Requête SQL de contrôle :**
 WITH doublons AS (
@@ -154,10 +154,25 @@ LEFT JOIN clients c ON v.client_key = c.client_key;
 
 **Traitement appliqué :** pour toute analyse des remises, on divise par 100 les valeurs supérieures à 1.
 
+**Vérification :** requête du bloc D de q03, sur les 8 607 lignes dédoublonnées : 86 remises en pourcentage, de 5,5 à 37,4. Sur ces lignes, `montant_vente` = `montant_brut × (1 − remise/100)`, avec 0,005 € d'écart au plus.
+
+### Anomalie 6 : Fichier clients mal saisi (villes et segments)
+**Fichier / Table :** donnees/clients.csv / table clients
+
+**Constat :** sur 1 200 clients :
+- 24 n'ont pas de ville ;
+- 35 ont leur ville écrite en majuscules (`LILLE` à côté de `Lille`), ce qui donne 43 graphies pour 24 villes réelles ;
+- 24 ont un segment suivi d'un espace (`particulier `, `pro `, `vip `).
+
+**Impact :** aucun sur le CA total. Sans `trim`, une analyse par segment crée 3 segments fantômes et classe mal 132 lignes de vente (14 538,03 €). Les clients sans ville portent 139 lignes (12 591,38 €). Voir q11.
+
+**Traitement appliqué :** `trim(segment)` pour toute analyse par segment (règle « Traitement des cas limites ») ; `upper(trim(ville))` et un libellé « ville inconnue » pour toute analyse par ville. On ne lit jamais `nom` ni `email`.
+
 ## Ce que nous ne savons pas
 
 - **La vraie date des lignes exclues.** Pour les ventes hors période ou à date impossible, la date de la commande dans `acquisition` est valide, et les retours tombent toujours 3 à 21 jours après cette date (q05, q06). `acquisition` contient donc probablement la bonne date. On ne l'a pas utilisée, parce qu'on ne peut pas le prouver et que l'effet reste faible (0,75 % du CA pour les dates impossibles, q01). C'est une piste d'amélioration.
 - **La fiabilité de `trafic.csv`.** Le taux panier → commande est presque identique tous les mois (21 % sur mobile, 32 % sur web, q04). Ça ressemble à des chiffres générés à partir d'un taux fixe plutôt qu'à de vraies mesures. Les conclusions sur cette étape du tunnel sont donc à prendre avec prudence.
-- **La cause des ventes à perte.** 704 lignes ont une marge négative (−13 642,73 €, q03), surtout en Beauté et en Ordinateurs. On ne sait pas si ça vient des remises, d'une erreur de coût ou de promotions volontaires.
+- **La cause des ventes à perte.** 704 lignes ont une marge négative (−13 642,73 €, q03), surtout en Beauté et en Ordinateurs. Les remises sont la piste principale (q03, bloc E). Les lignes sans remise ne pèsent que 694,45 € des pertes, et celles à 30 % de remise et plus en pèsent 8 199,68 € ; le taux de marge passe de 41,1 % sans remise à 8,0 % à partir de 30 %. On ne sait pas si ces remises étaient des promotions voulues ou des erreurs.
+- **Le vrai client des ventes 9999.** Dans 91 des 121 lignes retenues (8 774,15 €), les autres lignes de la même commande portent un seul et même vrai client (q11). On pourrait donc probablement le retrouver. On ne l'a pas fait : la règle actuelle garde ces ventes sous « client inconnu », et l'effet ne porte que sur les analyses par segment. Pour les 30 autres lignes, rien ne permet de retrouver le client.
 - **Le coût réel d'un retour.** On connaît le montant remboursé et le coût de traitement, mais pas ce que devient le produit retourné (remis en vente ou perdu). On ne peut donc pas calculer la marge réellement perdue à cause des retours, seulement le montant remboursé.
 - **Les 288 commandes avec un coût d'acquisition mais sans CA** (2 014,85 €, q05) : 259 annulées et 29 dont toutes les lignes ont une date anormale. Leur coût est gardé, conformément à nos règles.

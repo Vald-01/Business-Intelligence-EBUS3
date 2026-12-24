@@ -45,6 +45,19 @@ SELECT mois,
 FROM ventes_propres
 GROUP BY ROLLUP (mois)
 ORDER BY mois NULLS LAST;
+
+-- C. Rythme dans l'année : poids de novembre-décembre et d'août, mois le plus faible
+WITH m AS (
+    SELECT annee, mois % 100 AS num_mois, sum(montant) AS ca
+    FROM ventes_propres GROUP BY annee, mois
+)
+SELECT annee,
+       round(100 * sum(ca) FILTER (WHERE num_mois IN (11, 12)) / sum(ca), 1) AS part_nov_dec_pct,
+       round(100 * sum(ca) FILTER (WHERE num_mois = 8) / sum(ca), 1)         AS part_aout_pct,
+       round(100.0 / 12, 1)                                                  AS part_mois_moyen_pct,
+       arg_min(num_mois, ca)                                                 AS mois_le_plus_faible,
+       round(min(ca), 2)                                                     AS ca_mois_le_plus_faible
+FROM m GROUP BY annee ORDER BY annee;
 ```
 
 **Le résultat**
@@ -97,7 +110,16 @@ ORDER BY mois NULLS LAST;
 
 Par année : 2024 → marge 130 812,69 € (33,1 %) · 2025 → marge 154 359,75 € (32,2 %).
 
-**La lecture** — De 2024 à 2025, le CA progresse de **+21,0 %**. Cette hausse vient surtout du volume (commandes **+16,3 %**) et un peu du panier (**203,18 → 211,33 €, +4,0 %**). La marge progresse moins vite (+18,0 %) : le taux perd 0,8 point (33,07 % → 32,25 %, voir q10). Le **mobile** porte la croissance (479 → 853 commandes, +71 % de CA). Le panier de la **marketplace** recule (−8,8 %) et le **magasin** perd des commandes (−11,7 %). Chaque année, on observe un creux en août et un pic en novembre-décembre (≈ 27 % du CA annuel sur ces deux mois).
+*C. Rythme dans l'année*
+
+| Année | Part de novembre-décembre | Part d'août | Part d'un mois moyen | Mois le plus faible |
+|---|---:|---:|---:|---|
+| 2024 | **27,0 %** | 5,4 % | 8,3 % | février (20 106,34 €) |
+| 2025 | **27,4 %** | 5,4 % | 8,3 % | janvier (23 205,87 €) |
+
+Août est un creux d'été (5,4 % du CA de l'année, entre juillet et septembre), mais ce n'est pas le mois le plus faible de l'année.
+
+**La lecture** — De 2024 à 2025, le CA progresse de **+21,0 %**. Cette hausse vient surtout du volume (commandes **+16,3 %**) et un peu du panier (**203,18 → 211,33 €, +4,0 %**). La marge progresse moins vite (+18,0 %) : le taux perd 0,8 point (33,07 % → 32,25 %, voir q10). Le **mobile** porte la croissance (479 → 853 commandes, +71 % de CA). Le panier de la **marketplace** recule (−8,8 %) et le **magasin** perd des commandes (−11,7 %). Le rythme est le même les deux années : novembre et décembre font **27,0 % puis 27,4 % du CA annuel**, soit plus de trois mois moyens. Août est un creux d'été (5,4 % chaque année), mais les mois les plus faibles sont février 2024 et janvier 2025 (bloc C).
 
 **La vérification**
 

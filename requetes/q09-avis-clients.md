@@ -63,4 +63,34 @@ ORDER BY GROUPING(categorie), categorie;
 
 **La vérification** — Le périmètre comprend 7 998 ventes retenues. Les 1 204 avis retenus ont tous un `avis_id` distinct et concernent 1 204 ventes distinctes ; aucun avis ne porte sur un `produit_key` différent de celui de la vente. Les moyennes par catégorie et les deux groupes de retour redonnent le total de 1 204 avis.
 
-**L'impact** — Aucun fichier source n'a été modifié.
+**L'impact** — Aucun fichier source n'a été modifié. Le périmètre retire **20 avis sur 1 224** (1,6 %). La note moyenne ne bouge pas : 3,84/5 avant comme après.
+
+```sql
+WITH d AS (
+    SELECT vente_id, date_key, lower(strip_accents(trim(statut))) AS statut_norm
+    FROM ventes
+    QUALIFY row_number() OVER (PARTITION BY vente_id ORDER BY date_key) = 1
+)
+SELECT CASE WHEN d.vente_id IS NULL                              THEN 'vente introuvable'
+            WHEN d.statut_norm <> 'livree'                       THEN 'vente annulee'
+            WHEN d.date_key NOT BETWEEN 20240101 AND 20251231    THEN 'vente hors periode'
+            WHEN try_strptime(CAST(d.date_key AS VARCHAR), '%Y%m%d') IS NULL THEN 'vente a date impossible'
+            ELSE 'retenu' END AS sort_de_l_avis,
+       count(*) AS avis, round(avg(note), 2) AS note_moyenne
+FROM avis a LEFT JOIN d USING (vente_id)
+GROUP BY ROLLUP (1) ORDER BY 1 NULLS LAST;
+
+-- Jointure naïve sur ventes brute (doublons non retirés)
+SELECT count(*) AS lignes FROM avis a JOIN ventes v USING (vente_id);
+```
+
+| Avis | Nombre | Note moyenne |
+|---|---:|---:|
+| Retenus | **1 204** | 3,84 |
+| Écartés : vente hors période (15/11/2023 ou 15/01/2026) | 10 | 3,60 |
+| Écartés : vente à date impossible | 10 | 3,70 |
+| Écartés : vente annulée | 0 | — |
+| Écartés : vente introuvable | 0 | — |
+| **Total `avis`** | **1 224** | **3,84** |
+
+Sans dédoublonnage, une jointure directe sur `ventes` donnerait **1 254 lignes** : 30 avis portent sur une vente en double et seraient comptés deux fois. La jointure faite ici, sur les ventes dédoublonnées, compte chaque avis une seule fois.

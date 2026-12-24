@@ -16,7 +16,7 @@
 
 ## Modèle(s) utilisé(s)
 
-- **opencode** avec DeepSeek V4.1 Flash (gratuit) et les 4 agents fournis : pour le Prompt 2 et la requête q01.
+- **opencode** avec DeepSeek V4.1 Flash (gratuit) et les 4 agents fournis : pour les Prompts 1 et 2 et la requête q01.
 - **Claude Code** (dans VS Code) à partir de la q02 : le quota gratuit d'opencode était épuisé, et le modèle était très lent (24 minutes pour la seule q01). On a repris les règles et le gabarit de q01 dans chaque prompt pour garder la même méthode.
 - **Claude** (chat) comme aide à côté : pour comprendre la consigne, relire les réponses des agents, recalculer certains chiffres de façon indépendante et nous aider à structurer ce journal.
 - **GitHub Copilot** (dans VS Code, modèle GPT-6 Luna choisi automatiquement) : pour créer q09 et q10 et corriger le rapport, q01 et q02 après une dernière relecture. 
@@ -137,7 +137,7 @@ On a relu tout le rapport et vérifié chaque chiffre contre les fichiers de req
 |---|---|---|---|---|
 | `orchestrateur` | Coordonne l'équipe, confie les calculs à l'analyste et fait passer le résultat au challenger | non | Ses instructions correspondaient à ce qu'on voulait | Au Prompt 2, il a relevé 6 points ambigus dans nos règles, ce qui nous a fait compléter contexte.md. Pour la q01, il a bien fait travailler l'analyste puis le challenger. |
 | `analyste` | Interroge les données, donne la requête exacte et signale les incohérences | non | Ses consignes (toujours donner la requête et la source, ne jamais estimer) étaient déjà celles de la consigne | Il a signalé de lui-même des problèmes qu'on ne lui demandait pas : commandes partielles, remise en pourcentage, taux de trafic trop stables. Après le passage à Claude Code, on a recopié ses consignes dans nos prompts. |
-| `redacteur` | Rédige le rapport HTML pour le comité de direction | non | À utiliser pour le rapport | Il a respecté nos constats et nos recommandations sans les modifier, et cité un fichier qXX pour chaque chiffre. Il a même corrigé une erreur de formulation dans notre propre prompt (le « 10 % du CA remboursé »). Il a par contre proposé lui-même les responsables et les échéances, qu'on a dû garder comme simples propositions. |
+| `redacteur` | Rédige le rapport HTML pour le comité de direction | non | Ses consignes reprenaient déjà tout le contenu exigé du rapport (résumé de 5 lignes, constats avec preuve, recommandations avec KPI, feuille de route IA) et lui interdisaient d'inventer ou d'estimer un chiffre | Il a respecté nos constats et nos recommandations sans les modifier, et cité un fichier qXX pour chaque chiffre. Il a même corrigé une erreur de formulation dans notre propre prompt (le « 10 % du CA remboursé »). Il a par contre proposé lui-même les responsables et les échéances, qu'on a dû garder comme simples propositions. |
 | `challenger` | Cherche ce qui ne tient pas, sans pouvoir modifier ni exécuter | non | Son interdiction de modifier les fichiers nous semblait importante : il conteste, il ne corrige pas | Sur la q01, il a eu raison sur 3 points (dont le « CA fictif » des doublons, voir Erreur 1) et tort sur 1 point. Ses propres chiffres contenaient aussi une petite erreur (7,50 €) : même le contrôleur doit être vérifié. Sur le rapport, il a été le rôle le plus utile : aucun chiffre faux, mais il a montré que nos 3 recommandations allaient plus loin que leurs preuves, ce qui nous a fait ajouter q08 et revoir les recommandations. |
 
 ---
@@ -169,7 +169,7 @@ On a relu tout le rapport et vérifié chaque chiffre contre les fichiers de req
 - **La définition du chiffre d'affaires.** L'IA nous a présenté les options et aidés à la formuler, mais c'est nous qui avons choisi : exclure les annulées (l'argent n'a jamais été encaissé), garder seulement 2024-2025 (les ventes du 15/11/2023 et du 15/01/2026 sont des journées isolées hors calendrier) et ne pas déduire les retours du CA (ils mesurent un problème de qualité, pas les ventes).
 - **Les arbitrages sur les cas limites.** Quand l'IA nous a signalé une règle manquante (commandes partielles, coût d'acquisition des annulées, utilisation de la date d'`acquisition`), elle ne l'a pas tranchée elle-même : c'est nous qui avons décidé. Par exemple, on a choisi de ne pas utiliser la date d'`acquisition` pour récupérer les lignes à date anormale, parce qu'on ne peut pas prouver qu'elle est juste.
 - **La vérification des chiffres.** On n'a repris aucun chiffre sans contrôle : chaque CA devait retomber sur celui de q01, et les chiffres principaux ont été recalculés de façon indépendante.
-- **Le choix des constats et des recommandations.** À partir des résultats des 7 requêtes, l'IA nous a proposé une liste de constats possibles. On a retenu 5 constats (un ou plusieurs par axe) et choisi nous-mêmes les 3 recommandations. Dans le prompt du rapport, on a interdit à l'IA de les modifier.
+- **Le choix des constats et des recommandations.** À partir des résultats des 7 premières requêtes (q01 à q07 ; q08 à q11 sont venues ensuite, pour vérifier et compléter), l'IA nous a proposé une liste de constats possibles. On a retenu 5 constats (un ou plusieurs par axe) et choisi nous-mêmes les 3 recommandations. Dans le prompt du rapport, on a interdit à l'IA de les modifier.
 
 ---
 

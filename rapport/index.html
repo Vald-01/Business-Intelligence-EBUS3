@@ -116,7 +116,7 @@
     <li>Le CA passe de 395 589 € à 478 652 € (+21,0 %), mais le taux de marge recule de 33,1 % à 32,2 % (q02).</li>
     <li>Smartphones et Ordinateurs font 25,8 % du CA mais seulement 14,1 % de la marge (q08).</li>
     <li>Le paid search représente 80 % du coût d'acquisition attribué aux commandes pour 22 % du CA (q08) ; il reste rentable, mais l'acquisition consomme 41 % de sa marge (q08).</li>
-    <li>Le mobile convertit 2,3 fois moins bien que le web sur 2024-2025, et 1,6 fois en 2025 ; l'écart se répartit à parts égales entre les deux étapes du tunnel (q04, q08).</li>
+    <li>Le mobile convertit 2,3 fois moins bien que le web sur 2024-2025, mais l'écart se resserre à 1,6 fois en 2025. Cette année-là, il vient presque entièrement de l'étape panier → commande, dont les données sont suspectes (q04, q08).</li>
     <li>Les retours remboursés représentent 9,42 % du CA, plus 0,63 % de traitement ; pour les Ordinateurs, retours remboursés et traités atteignent 19,5 % du CA de la catégorie (q06).</li>
   </ol>
 </div>
@@ -139,12 +139,12 @@
     </tbody>
   </table>
   <p style="margin-top:12px">Par ailleurs, 130 montants étaient saisis avec une virgule : sans correction, 12 718,20 € auraient disparu du total. Ils sont convertis et comptés (q01, q07).</p>
-  <p class="proof">Ce qui a été vérifié : chaque analyse de CA retombe au centime sur le même total (874 240,16 €) ; la comparaison CSV / base (q07) porte sur la table <code>ventes</code>, identique ligne à ligne, et la table <code>trafic</code> a aussi été comparée (q08) ; les jointures ont été contrôlées pour ne compter aucun coût ni aucun retour deux fois (q05, q06). Les 121 lignes de vente d'un client absent du référentiel (11 618,02 €, 1,33 % du CA, q08) sont gardées sous « client inconnu ». Détail : <code>requetes/q01-CA-total.md</code>, règles : <code>contexte.md</code>.</p>
+  <p class="proof">Ce qui a été vérifié : chaque analyse de CA retombe au centime sur le même total (874 240,16 €) ; la comparaison CSV / base (q07) porte sur la table <code>ventes</code>, identique ligne à ligne, et la table <code>trafic</code> a aussi été comparée (q08) ; les jointures ont été contrôlées pour ne compter aucun coût ni aucun retour deux fois (q05, q06). Les 121 lignes de vente d'un client absent du référentiel (11 618,02 €, 1,33 % du CA, q08) sont gardées sous « client inconnu » ; pour 91 d'entre elles, le vrai client pourrait probablement être retrouvé (q11). Le fichier clients contient aussi des villes vides ou en majuscules et des segments mal écrits, sans effet sur le CA (q11). Détail : <code>requetes/q01-CA-total.md</code>, règles : <code>contexte.md</code>.</p>
   <p><strong>Limites à connaître</strong></p>
   <ul class="tight">
     <li><strong>Vraie date des ventes exclues :</strong> le fichier d'acquisition contient probablement la bonne date des ventes mal datées, mais on ne peut pas le prouver. Ces ventes restent exclues (0,75 % du CA pour les dates impossibles, q01 ; indices dans q05 et q06).</li>
     <li><strong>Données de trafic :</strong> la part des ajouts au panier qui aboutissent à une commande est presque identique chaque mois (21 % sur mobile, 32 % sur web, q04), ce qui ressemble à des chiffres générés plutôt que mesurés.</li>
-    <li><strong>Ventes à perte :</strong> 704 lignes ont une marge négative (−13 643 €, q03). Leur cause n'a pas été établie.</li>
+    <li><strong>Ventes à perte :</strong> 704 lignes ont une marge négative (−13 643 €, q03). Les remises sont la piste principale : 60 % de ces pertes viennent de lignes remisées à 30 % ou plus, contre 5 % pour les lignes sans remise (q03). On ne sait pas si ces remises étaient voulues.</li>
     <li><strong>Produits retournés :</strong> on ne sait pas s'ils sont remis en vente. La marge réellement perdue à cause des retours ne peut donc pas être calculée (q06).</li>
   </ul>
 </div>
@@ -154,7 +154,7 @@
 <div class="card finding">
   <div class="num">Performance · Constat 1</div>
   <h3>La croissance est forte (+21 %), mais chaque euro vendu rapporte un peu moins</h3>
-  <p>Le CA passe de 395 589 € en 2024 à 478 652 € en 2025. La hausse vient surtout du nombre de commandes (+16,3 %) et un peu du panier moyen (203 € → 211 €). Dans le même temps, le taux de marge baisse de <strong>33,1 % à 32,2 %</strong> : la marge progresse de 18,0 %, moins vite que le CA. La décomposition attribue −0,714 point à l'effet mix et −0,105 point à l'effet taux. La part des Ordinateurs dans le CA passe de 6,79 % en 2024 à 11,50 % en 2025, tandis que leur taux de marge recule de 19,40 % à 16,53 % (q10).</p>
+  <p>Le CA passe de 395 589 € en 2024 à 478 652 € en 2025. La hausse vient surtout du nombre de commandes (+16,3 %) et un peu du panier moyen (203 € → 211 €). Le rythme est le même les deux années : <strong>novembre et décembre font 27 % du CA annuel</strong> (27,0 % puis 27,4 %), soit plus de trois mois moyens, et août marque un creux d'été (5,4 %, q02). Dans le même temps, le taux de marge baisse de <strong>33,1 % à 32,2 %</strong> : la marge progresse de 18,0 %, moins vite que le CA. La décomposition attribue −0,714 point à l'effet mix et −0,105 point à l'effet taux. La part des Ordinateurs dans le CA passe de 6,79 % en 2024 à 11,50 % en 2025, tandis que leur taux de marge recule de 19,40 % à 16,53 % (q10).</p>
   <p class="proof">Preuve : <code>requetes/q02-panier-moyen.md</code> — CA, marge et commandes par année et par mois, calculés sur <code>donnees/ventes.csv</code> ; <code>requetes/q10-baisse-marge.md</code> — décomposition de la variation du taux de marge par catégorie.</p>
 </div>
 
@@ -302,7 +302,7 @@
 </div>
 
 <h2>Trois recommandations, par ordre de priorité</h2>
-<p style="color:var(--text-secondary);font-size:14.5px">Les responsables et échéances sont des propositions à valider par le comité. Aucun gain chiffré n'est annoncé : les données ne permettent pas de le mesurer à l'avance.</p>
+<p style="color:var(--text-secondary);font-size:14.5px">Ordre de priorité : montant en jeu et solidité de la preuve d'abord, effort ensuite. Les responsables, les échéances et les cibles sont des propositions à valider par le comité. Les cibles chiffrées reprennent un niveau déjà observé dans les données. Aucun gain chiffré n'est annoncé : les données ne permettent pas de le mesurer à l'avance.</p>
 
 <div class="card reco">
   <h3><span class="prio">Priorité 1</span>Optimiser le paid search plutôt que le réduire</h3>
@@ -310,7 +310,8 @@
     <tr><th scope="row">Constat</th><td>Le paid search reste rentable : 37 777 € de marge après acquisition. Mais l'acquisition consomme 40,7 % de sa marge, contre 11,3 % pour l'ensemble des sources (q08). Il représente 80,4 % du coût d'acquisition attribué aux commandes pour 22,2 % du CA (q08).</td></tr>
     <tr><th scope="row">Impact</th><td>Son taux de marge est dans la moyenne (32,8 %, q08) : sa moindre rentabilité vient uniquement de son coût d'acquisition (25 955 €, q05), c'est donc le levier à travailler. Le réduire sans le remplacer ferait perdre de la marge.</td></tr>
     <tr><th scope="row">Effort</th><td>Faible à moyen : ciblage des campagnes et des mots-clés, sans développement.</td></tr>
-    <tr><th scope="row">KPI</th><td>Part de la marge consommée par l'acquisition, pour le paid search (aujourd'hui 40,7 %, q08).</td></tr>
+    <tr><th scope="row">Pourquoi en premier</th><td>C'est le plus gros montant en jeu (25 955 €, 80,4 % du coût d'acquisition, q05), la preuve est solide (1 217 commandes, q05) et l'effort est faible à moyen.</td></tr>
+    <tr><th scope="row">KPI</th><td>Part de la marge consommée par l'acquisition, pour le paid search (aujourd'hui 40,7 %, q08). <em>Cible proposée, à valider : 25 %, soit le niveau de l'affiliation, l'autre source payante (25,4 %, q08). Garde-fou : la marge du paid search après acquisition ne doit pas descendre sous 37 777 € (q08). Sinon, la cible pourrait être atteinte en coupant le paid search, ce que cette recommandation veut éviter.</em></td></tr>
     <tr><th scope="row">Responsable</th><td>Direction marketing.</td></tr>
     <tr><th scope="row">Échéance</th><td>Suivi trimestriel.</td></tr>
   </table>
@@ -322,7 +323,8 @@
     <tr><th scope="row">Constat</th><td>Le mobile convertit 1,29 % de ses visites en commandes, contre 3,03 % sur le web (q04) ; l'écart est de 1,6 fois en 2025 (q08). Mais la part des ajouts au panier qui aboutissent à une commande est quasi identique chaque mois : les données actuelles sont suspectes (q04).</td></tr>
     <tr><th scope="row">Impact</th><td>Le mobile apporte deux fois plus de visites que le web (110 750 contre 52 656, q04). Une mesure fiable dira à quelle étape agir, avant d'engager un développement.</td></tr>
     <tr><th scope="row">Effort</th><td>Moyen : mise en place d'un outil de mesure du tunnel sur les canaux web et mobile du site.</td></tr>
-    <tr><th scope="row">KPI</th><td>Par canal, mesurés indépendamment : part des visites avec un ajout au panier ; part des ajouts au panier qui aboutissent à une commande.</td></tr>
+    <tr><th scope="row">Pourquoi en deuxième</th><td>Le volume en jeu est le plus grand (110 750 visites mobiles, q04), mais les données actuelles ne disent pas où agir. L'action proposée ne dépend pas de ces données suspectes : elle sert justement à les remplacer par une vraie mesure. L'effort est moyen.</td></tr>
+    <tr><th scope="row">KPI</th><td>Par canal, mesurés indépendamment : part des visites avec un ajout au panier ; part des ajouts au panier qui aboutissent à une commande. <em>Cible proposée, à valider : 3 mois de mesure sur les deux canaux du site avant toute décision. Aucune cible de conversion n'est fixée tant que la mesure n'est pas fiable.</em></td></tr>
     <tr><th scope="row">Responsable</th><td>Responsable produit e-commerce, avec l'équipe data.</td></tr>
     <tr><th scope="row">Échéance</th><td>Mesure en place sous 3 mois ; décision d'investissement ensuite.</td></tr>
   </table>
@@ -334,7 +336,8 @@
     <tr><th scope="row">Constat</th><td>Retours remboursés et traités : 19,5 % du CA des Ordinateurs (q06). Sur 14 retours : 8 « produits défectueux » (10 086 €) et 6 « erreurs de commande » (5 883 €) (q08). <strong>Ce constat repose sur 14 retours seulement.</strong></td></tr>
     <tr><th scope="row">Impact</th><td>15 969 € de retours remboursés et traités sur 81 929 € de CA pour la catégorie (q06). Les défauts relèvent du fournisseur ; les erreurs de commande peuvent venir des fiches produits, sans que cela soit prouvé.</td></tr>
     <tr><th scope="row">Effort</th><td>Faible : rendez-vous fournisseur sur les produits défectueux ; relecture des fiches des ordinateurs concernés.</td></tr>
-    <tr><th scope="row">KPI</th><td>Retours remboursés et traités rapportés au CA des Ordinateurs (19,5 %, q06), suivis par motif ; part des lignes retournées (17,5 %, q06).</td></tr>
+    <tr><th scope="row">Pourquoi en troisième</th><td>L'effort est faible, mais la preuve est la plus fragile (14 retours, q08) et le montant le plus petit (15 969 €, q06).</td></tr>
+    <tr><th scope="row">KPI</th><td>Retours remboursés et traités rapportés au CA des Ordinateurs (19,5 %, q06), suivis par motif ; part des lignes retournées (17,5 %, q06). <em>Cible proposée, à valider : revenir à la moyenne du catalogue, soit 10,1 % du CA et 10,6 % des lignes (q06). Supprimer les seules erreurs de commande ne suffirait pas : les produits défectueux pèsent à eux seuls 12,3 % du CA de la catégorie (q08), au-dessus de la cible. Il faut donc aussi agir avec le fournisseur.</em></td></tr>
     <tr><th scope="row">Responsable</th><td>Responsable achats (défauts) et équipe catalogue (fiches produits).</td></tr>
     <tr><th scope="row">Échéance</th><td>Sous 2 mois ; refaire le point quand le volume de retours sera plus grand.</td></tr>
   </table>
@@ -345,7 +348,7 @@
   <div class="card">
     <h3>1. Contrôler la qualité des données à chaque chargement</h3>
     <p><strong>Données nécessaires :</strong> ventes, acquisition, retours, avec les règles de <code>contexte.md</code>.</p>
-    <p><strong>Bénéfice attendu :</strong> détecter avant tout reporting les doublons, montants mal saisis et dates impossibles. Dans cet audit, les doublons et les dates impossibles représentaient à eux seuls 25 396 € (18 747,58 € + 6 648,50 €, q01). Sans ces contrôles, le CA et sa croissance présentés au constat 1 seraient erronés (q01, q02).</p>
+    <p><strong>Bénéfice attendu :</strong> détecter avant tout reporting les doublons, montants mal saisis et dates impossibles. Dans cet audit, les doublons et les dates impossibles ont fait retirer à eux seuls 25 396 € de lignes (18 747,58 € + 6 648,50 €, q01), dont 18 038,28 € de doublons qui auraient gonflé le CA. Sans ces contrôles, le CA et sa croissance présentés au constat 1 seraient erronés (q01, q02).</p>
     <p><strong>Risques :</strong> une IA qui « corrige » seule en silence ; des fausses alertes. L'IA signale, un humain tranche, et chaque correction reste écrite dans une requête.</p>
   </div>
   <div class="card">
@@ -368,7 +371,7 @@
 </div>
 
 <footer>
-  Sources : fichiers CSV de <code>donnees/</code> et base <code>donnees/pixelshope_ia.duckdb</code>, interrogés avec DuckDB v1.5.5 en lecture seule. Chaque chiffre provient d'une requête écrite et rejouable dans <code>requetes/</code> (q01 à q10) ; les règles appliquées sont dans <code>contexte.md</code>.
+  Sources : fichiers CSV de <code>donnees/</code> et base <code>donnees/pixelshope_ia.duckdb</code>, interrogés avec DuckDB v1.5.5 en lecture seule. Chaque chiffre provient d'une requête écrite et rejouable dans <code>requetes/</code> (q01 à q11) ; les règles appliquées sont dans <code>contexte.md</code>.
 </footer>
 
 </main>

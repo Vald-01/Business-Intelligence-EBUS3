@@ -109,6 +109,16 @@ ORDER BY motif IS NULL, retours DESC, cout_total DESC;
   - **« Produit défectueux » : 8 retours, soit 63 % du montant.** Ce motif relève bien du fournisseur.
   - **« Erreur de commande » : 6 retours, soit 37 %.** Ce motif ne relève pas du fournisseur : l'erreur vient du client ou de PixelShop (fiche produit, conseil…).
 - **Le volume reste très faible : 14 retours.** Un ou deux retours de plus suffiraient à changer les proportions.
+- **Rapportés au CA des Ordinateurs (81 928,67 €, q06)**, les produits défectueux pèsent **12,3 %** et les erreurs de commande **7,2 %**, soit 19,5 % au total, comme en q06. Supprimer les seules erreurs de commande laisserait donc le taux au-dessus de la moyenne du catalogue (10,06 %, q06).
+
+```sql
+SELECT trim(r.motif) AS motif,
+       round(100 * sum(r.montant_rembourse + r.cout_traitement)
+             / (SELECT sum(montant) FROM ventes_propres WHERE categorie = 'Ordinateurs'), 1) AS pct_ca_ordinateurs
+FROM retours r JOIN ventes_propres v USING (vente_id)
+WHERE v.categorie = 'Ordinateurs'
+GROUP BY ROLLUP (1) ORDER BY 1 NULLS LAST;
+```
 
 ---
 
