@@ -9,9 +9,9 @@
 
 | Membre | Rôle dans le groupe | Ce qu'il a fait | Ce qu'il a vérifié |
 |---|---|---|---|
-| Valentin | Orchestrateur et rédacteur | A organisé le travail, lancé les sessions opencode puis Claude Code, et fait rédiger le rapport | A relu le rapport et vérifié que chaque chiffre renvoie à un fichier de requetes/ |
-| Lilou | Analyste | A suivi les requêtes q01 à q07 et complété les règles de contexte.md quand une règle manquait | A comparé les chiffres de chaque requête avec le CA de q01 |
-| Arnaud | Challenger | A relu les requêtes et le rapport pour chercher ce qui ne tient pas | A contrôlé que les règles de contexte.md étaient appliquées partout, et repéré les erreurs de l'IA |
+| Valentin | Orchestrateur et rédacteur | A organisé le travail, lancé les sessions opencode puis Claude Code et fait rédiger le rapport | A relu le rapport et vérifié que chaque chiffre renvoie à un fichier de requetes/ |
+| Lilou | Analyste | A suivi les requêtes q01 à q07, fait créer q09 et q10 et complété les règles de contexte.md quand une règle manquait | A comparé les chiffres de chaque requête avec le CA de q01 |
+| Arnaud | Challenger | Fait produire q01 à q08 et le rapport avec l'IA | A relu les requêtes et le rapport pour chercher ce qui ne tient pas | A contrôlé que les règles de contexte.md étaient appliquées partout, et repéré les erreurs de l'IA |
 ---
 
 ## Modèle(s) utilisé(s)
@@ -19,6 +19,7 @@
 - **opencode** avec DeepSeek V4.1 Flash (gratuit) et les 4 agents fournis : pour le Prompt 2 et la requête q01.
 - **Claude Code** (dans VS Code) à partir de la q02 : le quota gratuit d'opencode était épuisé, et le modèle était très lent (24 minutes pour la seule q01). On a repris les règles et le gabarit de q01 dans chaque prompt pour garder la même méthode.
 - **Claude** (chat) comme aide à côté : pour comprendre la consigne, relire les réponses des agents, recalculer certains chiffres de façon indépendante et nous aider à structurer ce journal.
+- - **GitHub Copilot** (dans VS Code, modèle GPT-6 Luna choisi automatiquement) : pour créer q09 et q10 et corriger le rapport, q01 et q02 après une dernière relecture. 
 
 ---
 
